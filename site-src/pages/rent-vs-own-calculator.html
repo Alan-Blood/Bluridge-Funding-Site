@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<title>Rent vs. Own Calculator — Summit Home Loans</title>
+<style>
+  :root{
+    --navy:#1B3A5C; --navy-2:#254B73; --gold:#1256C4; --gold-dark:#0C43A0;
+    --ink:#1c2733; --ink-2:#4a5a6a; --ink-3:#5d6b78;
+    --surface:#fcfcfb; --card:#ffffff; --line:#e4e7ea; --grid:#eef1f3;
+    --rent:#1F9469; --own:#2F66B3; /* validated pair */
+    --radius:12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--surface);color:var(--ink);line-height:1.45;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 16px 48px}
+  header.brand{background:var(--navy);color:#fff;padding:18px 16px;margin-bottom:20px}
+  header.brand .wrap{padding:0 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .logo{font-weight:800;font-size:19px;letter-spacing:.06em}
+  .logo small{display:block;font-weight:400;font-size:10.5px;letter-spacing:.14em;color:#c8d3de}
+  .brand-right{font-size:12px;color:#c8d3de;text-align:right}
+  .brand-right a{color:#fff}
+  h1{font-size:clamp(21px,3.4vw,28px);color:var(--navy);margin:6px 0 4px}
+  .script{font-family:Georgia,'Times New Roman',serif;font-style:italic;color:var(--gold-dark);font-size:17px;margin-bottom:2px}
+  .sub{color:var(--ink-2);font-size:14.5px;max-width:66ch;margin-bottom:18px}
+  .grid{display:grid;grid-template-columns:300px 1fr;gap:20px}
+  @media(max-width:820px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);margin-bottom:12px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:3px}
+  .field input,.field select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px;color:var(--ink);background:#fff}
+  .field input:focus,.field select:focus{outline:2px solid var(--navy-2);outline-offset:1px;border-color:var(--navy-2)}
+  .hint{font-size:11px;color:var(--ink-3);margin-top:2px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .divider{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);margin:14px 0 8px;border-top:1px solid var(--grid);padding-top:10px}
+  .duel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+  @media(max-width:600px){.duel{grid-template-columns:1fr}}
+  .side{border-top:4px solid;border-radius:var(--radius);background:var(--card);border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px}
+  .side.rent{border-top-color:var(--rent)} .side.own{border-top-color:var(--own)}
+  .side h3{font-size:14px;color:var(--navy)}
+  .side .tag{font-size:11.5px;color:var(--ink-3);display:block;margin-bottom:8px}
+  .big{font-size:27px;font-weight:800;letter-spacing:-.01em}
+  .big small{font-size:12px;font-weight:500;color:var(--ink-3)}
+  .kv{display:flex;justify-content:space-between;font-size:12.8px;padding:4px 0;border-top:1px dashed var(--grid)}
+  .kv .lbl{color:var(--ink-2)} .kv b{font-weight:650}
+  .verdict{border-radius:var(--radius);background:var(--navy);color:#fff;padding:16px 18px;margin-bottom:20px;font-size:15px}
+  .verdict b{color:#A8C820}
+  .verdict .small{font-size:12px;color:#c8d3de;margin-top:4px}
+  .chart-card{margin-bottom:20px}
+  .chart-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+  .chart-head h2{font-size:15px;color:var(--navy);text-transform:none;letter-spacing:0}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);margin-bottom:4px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .toggle{font-size:12.5px;color:var(--navy-2);background:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+  .toggle:hover{background:var(--grid)}
+  #chartWrap{position:relative}
+  #tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px rgba(20,40,60,.12);padding:8px 11px;font-size:12px;display:none;z-index:5;min-width:180px}
+  #tip .t{font-weight:700;margin-bottom:3px}
+  #tip .r{display:flex;justify-content:space-between;gap:12px;padding:1px 0}
+  table.datatable{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+  table.datatable th{text-align:right;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);padding:7px 8px;border-bottom:2px solid var(--line)}
+  table.datatable th:first-child,table.datatable td:first-child{text-align:left}
+  table.datatable td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums}
+  .disclose{margin-top:22px;font-size:12px;color:var(--ink-2);border-top:2px solid var(--line);padding-top:16px}
+  .disclose h4{font-size:12.5px;color:var(--ink);margin:10px 0 4px}
+  .disclose p{margin-bottom:7px;max-width:100ch}
+  .eho{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--ink-3);font-size:11.5px}
+  .cta{background:var(--gold);color:#fff;border:none;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;width:100%;margin-top:6px}
+  .cta:hover{background:var(--gold-dark)}
+  .cta:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--navy-2);outline-offset:2px}
+
+  :root{--display:'Rajdhani',system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+  .logo{display:flex;align-items:center;gap:11px}
+  .logo .logomark{width:30px;height:auto;flex:none;color:#fff}
+  .logo .wm{font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:.16em;line-height:.82;text-transform:uppercase;color:#fff}
+  .logo .wm small{display:block;font-weight:500;font-size:7.5px;letter-spacing:.3em;color:#c8d3de;margin-top:3px}
+  .logo .lo-nmls{align-self:center;font-size:9px;letter-spacing:.05em;color:#9fb0c0}
+  @media(max-width:560px){.logo .lo-nmls{display:none}}
+  h1,.sec{font-family:var(--display);letter-spacing:.01em}
+</style>
+</head>
+<body>
+<header class="brand">
+  <div class="wrap">
+    <div class="logo">
+      <svg class="logomark" viewBox="0 0 280 132" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M14 118 L74 54 L104 86 L140 40 L176 86 L206 50 L266 118"/>
+          <path d="M103 85 L140 49 L177 85" stroke-width="9"/>
+          <path d="M103 85 L94 94 M177 85 L186 94"/>
+        </g>
+        <g fill="none" stroke="currentColor">
+          <rect x="128" y="88" width="24" height="24" rx="1.5" stroke-width="6"/>
+          <path d="M140 88 V112 M128 100 H152" stroke-width="4"/>
+        </g>
+      </svg>
+      <span class="wm">SUMMIT<small>HOME&nbsp;LOANS</small></span>
+      <span class="lo-nmls">NMLS&nbsp;#1790749</span>
+    </div>
+    <div class="brand-right"><a href="landing-page-prototype.html" style="color:#c8d3de;font-size:11.5px;display:block;margin-bottom:2px">&larr; Back to the community</a>Call or text Dillan Lewis, NMLS #1337516<br><a href="tel:8016785347">801-678-5347</a></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="script">Could you own for less than you rent?</div>
+  <h1>Rent vs. Own — the honest math</h1>
+  <p class="sub">This comparison uses the <b>full monthly cost of owning</b> — principal, interest, taxes, insurance, HOA, mortgage insurance, and a maintenance allowance — against your rent with typical annual increases. It also counts what renting can't give you: the part of every payment that becomes your equity. Every assumption is editable.<sup>1</sup></p>
+
+  <div class="grid">
+    <div class="card" id="inputs">
+      <h2>Your Numbers</h2>
+      <div class="field"><label for="rent">Your current monthly rent ($)</label><input id="rent" type="number" value="1800" step="25" min="0"></div>
+      <div class="field"><label for="rentInc">Annual rent increase (%)</label><input id="rentInc" type="number" value="3.0" step="0.5" min="0" max="15">
+        <div class="hint">National average has typically run 3–5%/yr; edit to your experience.</div></div>
+      <div class="divider">The home</div>
+      <div class="field"><label for="price">Purchase price</label><input id="price" type="number" value="389000" step="1000" min="50000"></div>
+      <div class="row2">
+        <div class="field"><label for="downPct">Down payment %</label><input id="downPct" type="number" value="3" step="0.5" min="0" max="80"></div>
+        <div class="field"><label for="loanType">Loan type</label>
+          <select id="loanType">
+            <option value="FHA">FHA</option>
+            <option value="CONV" selected>Conventional</option>
+            <option value="VA">VA</option>
+            <option value="USDA">USDA</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label for="rate">Interest rate (%) — 30-yr fixed</label><input id="rate" type="number" value="6.5" step="0.125" min="1" max="12">
+        <div class="hint">Example rate you enter — not a rate offered by Summit Home Loans. Ask us for a current quote with APR.</div></div>
+      <div class="field"><label for="closing">Est. closing costs &amp; prepaids ($)</label><input id="closing" type="number" value="9500" step="250" min="0">
+        <div class="hint">Builder incentive or assistance programs may reduce this — ask us.</div></div>
+      <div class="row2">
+        <div class="field"><label for="taxRate">Property tax (%/yr)</label><input id="taxRate" type="number" value="0.60" step="0.01" min="0"></div>
+        <div class="field"><label for="ins">Insurance ($/mo)</label><input id="ins" type="number" value="85" step="5" min="0"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="hoa">HOA dues ($/mo)</label><input id="hoa" type="number" value="150" step="5" min="0"></div>
+        <div class="field"><label for="maint">Maintenance ($/mo)</label><input id="maint" type="number" value="75" step="5" min="0"></div>
+      </div>
+      <div class="divider">Looking ahead</div>
+      <div class="row2">
+        <div class="field"><label for="apprec">Home appreciation (%/yr)</label><input id="apprec" type="number" value="3.0" step="0.5" min="-5" max="12"></div>
+        <div class="field"><label for="horizon">Years to compare</label>
+          <select id="horizon"><option>3</option><option selected>5</option><option>7</option><option>10</option></select>
+        </div>
+      </div>
+      <div class="hint" style="margin-bottom:8px">Appreciation is not guaranteed — home values can fall. Try 0% or a negative number to stress-test.</div>
+      <div class="field"><label for="sellCost">Est. cost to sell (% of value)</label><input id="sellCost" type="number" value="6" step="0.5" min="0" max="12">
+        <div class="hint">Commissions/fees if you sold at the end of the period — keeps the equity math honest.</div></div>
+      <button class="cta" onclick="location.href='tel:8016785347'">Get my real numbers →</button>
+    </div>
+
+    <div>
+      <div class="duel">
+        <div class="side rent">
+          <h3>Keep Renting</h3>
+          <span class="tag">Today's monthly cost</span>
+          <div class="big" id="rentNow">—<small> /mo</small></div>
+          <div class="kv"><span class="lbl">Rent in year <span class="hz">5</span></span><b id="rentLater">—</b></div>
+          <div class="kv"><span class="lbl">Total paid over <span class="hz">5</span> yrs</span><b id="rentTotal">—</b></div>
+          <div class="kv"><span class="lbl">Equity built</span><b>$0</b></div>
+        </div>
+        <div class="side own">
+          <h3>Own This Townhome</h3>
+          <span class="tag">Full monthly cost (PITI + HOA + MI + maintenance)</span>
+          <div class="big" id="ownNow">—<small> /mo</small></div>
+          <div class="kv"><span class="lbl">Of that, toward your loan balance (mo. 1)</span><b id="prin1">—</b></div>
+          <div class="kv"><span class="lbl">Cash to close (est.)</span><b id="ctc">—</b></div>
+          <div class="kv"><span class="lbl">Total paid over <span class="hz">5</span> yrs (incl. close)</span><b id="ownTotal">—</b></div>
+          <div class="kv"><span class="lbl">Est. equity after <span class="hz">5</span> yrs<sup>2</sup></span><b id="equity">—</b></div>
+        </div>
+      </div>
+
+      <div class="verdict" id="verdict">—</div>
+
+      <div class="card chart-card">
+        <div class="chart-head">
+          <h2>Net cost over time — what each path really costs you<sup>2</sup></h2>
+          <button class="toggle" id="tblToggle">View as table</button>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--rent)"></i>Renting (total rent paid)</span>
+          <span><i class="dot" style="background:var(--own)"></i>Owning (all costs − equity if sold)</span>
+        </div>
+        <div id="chartWrap">
+          <svg id="chart" width="100%" height="300" role="img" aria-label="Line chart comparing the cumulative net cost of renting versus owning over the selected time period. A data table alternative is available via the View as table button."></svg>
+          <div id="tip"></div>
+        </div>
+        <div id="tableView" style="display:none"></div>
+        <div class="hint" id="crossNote"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="text-transform:none;font-size:15px;color:var(--navy)">What this doesn't count</h2>
+        <p style="font-size:13px;color:var(--ink-2);margin-top:4px">To keep the comparison fair, this tool leaves out things that vary by person: possible tax benefits of ownership (consult a tax advisor), investment returns you might earn on your down payment if you kept renting, moving costs, and renters/contents insurance. Owning has risks renting doesn't — values can fall, and repairs beyond the maintenance allowance happen. Renting has risks too — rent increases and non-renewal aren't in your control.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px;text-align:center">
+    <h2 style="margin-bottom:6px">Want this run with your real rent, real rate, and any assistance you qualify for?</h2>
+    <p class="sub" style="margin:0 auto 12px">Dillan will run your exact scenario — same-day answer, no cost, no obligation.</p>
+    <button class="cta" style="max-width:340px" onclick="location.href='tel:8016785347'">Call or text 801-678-5347</button>
+  </div>
+
+  <div class="disclose">
+    <h4>Assumptions, footnotes &amp; disclosures</h4>
+    <p><sup>1</sup> All results are <b>estimates for illustration only</b>, based solely on the numbers you enter, and are <b>not an offer or extension of credit, a rate quote, a prequalification, an approval, or a commitment to lend</b>. Rates you enter may not be available to you; your actual rate, payment, and costs depend on your credit, income, loan program, and market pricing when you lock. Not all applicants will qualify. Monthly ownership cost shown includes principal, interest, estimated property taxes (at the rate entered), estimated homeowners insurance, HOA dues, a maintenance allowance, and estimated mortgage insurance where applicable (FHA annual MIP est. 0.55%; conventional PMI est. 0.50% with less than 20% down; USDA annual fee 0.35%; FHA upfront MIP 1.75%, VA funding fee est. 2.15%, and USDA guarantee fee 1.00% assumed financed). Actual taxes, insurance, dues, and mortgage insurance are set by third parties and may change.</p>
+    <p><sup>2</sup> "Equity" = estimated market value (at the appreciation rate you entered) minus loan balance, minus the selling-cost percentage you entered. "Owning net cost" = cash to close plus all monthly costs paid, minus that equity. <b>Home appreciation is an assumption, not a prediction — home values can decrease.</b> Rent totals use the annual increase you entered. This comparison uses the full note-rate payment (no temporary buydown) so the two paths compare on equal footing over the entire period.</p>
+    <p>This tool is for general information and is not financial, investment, legal, or tax advice; whether buying is right for you depends on your circumstances. Consult a tax advisor about deductibility. Summit Home Loans is a mortgage broker and does not provide real estate brokerage services.</p>
+    <p>Summit Home Loans, LLC · NMLS #1790749 · Licensed in Utah · <a href="https://www.nmlsconsumeraccess.org" rel="noopener">www.nmlsconsumeraccess.org</a>. This is not an offer to extend credit in any other state. Dillan Lewis, NMLS #1337516.</p>
+    <div class="eho">🏠 Equal Housing Opportunity</div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const fmt$=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+function pAndI(loan,annualRate,months=360){if(annualRate<=0)return loan/months;const r=annualRate/100/12;return loan*r/(1-Math.pow(1+r,-months));}
+function upfrontFeePct(t){return t==='FHA'?1.75:t==='VA'?2.15:t==='USDA'?1.0:0;}
+function miMonthly(t,baseLoan,downPct){if(t==='FHA')return baseLoan*0.0055/12;if(t==='CONV')return downPct<20?baseLoan*0.0050/12:0;if(t==='USDA')return baseLoan*0.0035/12;return 0;}
+
+let state=null;
+function compute(){
+  const rent=+$('rent').value||0, rentInc=+$('rentInc').value||0;
+  const price=+$('price').value||0, downPct=+$('downPct').value||0, rate=+$('rate').value||0;
+  const loanType=$('loanType').value, closing=+$('closing').value||0;
+  const taxRate=+$('taxRate').value||0, ins=+$('ins').value||0, hoa=+$('hoa').value||0, maint=+$('maint').value||0;
+  const apprec=+$('apprec').value||0, horizon=+$('horizon').value, sellPct=+$('sellCost').value||0;
+
+  const down=price*downPct/100, baseLoan=price-down, loan=baseLoan*(1+upfrontFeePct(loanType)/100);
+  const r=rate/100/12, pi=pAndI(loan,rate);
+  const tax=price*taxRate/100/12, mi=miMonthly(loanType,baseLoan,downPct);
+  const ownMo=pi+tax+ins+hoa+mi+maint;
+  const ctc=down+closing;
+  const months=horizon*12;
+
+  // month-by-month
+  let bal=loan, rentCum=0, ownPaid=ctc, series=[];
+  let curRent=rent;
+  series.push({m:0,rentCum:0,ownNet:ctc}); // day 0: cash at closing, no equity credit yet
+  let prin1=null;
+  for(let m=1;m<=months;m++){
+    const interest=bal*r, principal=Math.min(pi-interest,bal);
+    if(m===1)prin1=principal;
+    bal-=principal;
+    ownPaid+=ownMo;
+    if(m>1&&(m-1)%12===0)curRent*=1+rentInc/100;
+    rentCum+=curRent;
+    if(m%3===0||m===months){
+      const val=price*Math.pow(1+apprec/100,m/12);
+      const eq=Math.max(0,val*(1-sellPct/100)-bal);
+      series.push({m,rentCum,ownNet:ownPaid-eq,eq});
+    }
+  }
+  const last=series[series.length-1];
+  const rentY=rent*Math.pow(1+rentInc/100,horizon-1);
+
+  state={rent,rentInc,price,ownMo,ctc,pi,prin1,horizon,months,series,
+         rentTotal:rentCum,ownNet:last.ownNet,ownPaid,equity:last.eq,rentLater:rentY};
+  render();
+}
+
+function render(){
+  const s=state;
+  document.querySelectorAll('.hz').forEach(e=>e.textContent=s.horizon);
+  $('rentNow').innerHTML=fmt$(s.rent)+'<small> /mo</small>';
+  $('rentLater').textContent=fmt$(s.rentLater)+'/mo';
+  $('rentTotal').textContent=fmt$(s.rentTotal);
+  $('ownNow').innerHTML=fmt$(s.ownMo)+'<small> /mo</small>';
+  $('prin1').textContent=fmt$(s.prin1)+'/mo';
+  $('ctc').textContent=fmt$(s.ctc);
+  $('ownTotal').textContent=fmt$(s.ownPaid);
+  $('equity').textContent=fmt$(s.equity);
+
+  const diff=s.rentTotal-s.ownNet;
+  const v=$('verdict');
+  if(diff>0){
+    v.innerHTML=`At these assumptions, owning nets out <b>${fmt$(Math.abs(diff))} ahead of renting</b> over ${s.horizon} years — because ${fmt$(s.equity)} of what you paid comes back as equity.<div class="small">Estimate only. Change the appreciation or rent-increase assumptions above to stress-test this.</div>`;
+  } else {
+    v.innerHTML=`At these assumptions, renting nets out <b>${fmt$(Math.abs(diff))} ahead of owning</b> over ${s.horizon} years.<div class="small">Estimate only. A longer horizon, assistance programs, or a lower rate can change this — ask us to run your real scenario.</div>`;
+  }
+  drawChart(); drawTable(); crossNote();
+}
+
+function crossNote(){
+  const s=state; let x=null;
+  for(const p of s.series){ if(p.m>0&&p.ownNet<p.rentCum){x=p.m;break;} }
+  $('crossNote').textContent = x? `At these assumptions, owning's net cost drops below renting's at about month ${x} (year ${Math.ceil(x/12)}). Estimates only.` :
+    `At these assumptions, owning's net cost stays above renting's within ${s.horizon} years. Try a longer horizon or different assumptions.`;
+}
+
+const COLORS={rent:'#1F9469',own:'#2F66B3'};
+function drawChart(){
+  const svg=$('chart'); const W=svg.clientWidth||760,H=300;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML='';
+  const padL=64,padR=110,padT=14,padB=30;
+  const s=state, months=s.months;
+  const maxY=Math.max(...s.series.map(p=>Math.max(p.rentCum,p.ownNet)),1);
+  const minY=Math.min(0,...s.series.map(p=>p.ownNet));
+  const x=m=>padL+(m/months)*(W-padL-padR);
+  const y=v=>H-padB-((v-minY)/(maxY-minY))*(H-padT-padB);
+  const NS='http://www.w3.org/2000/svg';
+  const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
+  for(let i=0;i<=4;i++){
+    const v=minY+(maxY-minY)*i/4;
+    svg.appendChild(el('line',{x1:padL,x2:W-padR,y1:y(v),y2:y(v),stroke:'#eef1f3','stroke-width':1}));
+    const t=el('text',{x:padL-8,y:y(v)+4,'text-anchor':'end','font-size':11,fill:'#7b8894'});
+    t.textContent='$'+Math.round(v/1000)+'k'; svg.appendChild(t);
+  }
+  const yrStep=s.horizon<=5?1:2;
+  for(let yr=0;yr<=s.horizon;yr+=yrStep){
+    const t=el('text',{x:x(yr*12),y:H-8,'text-anchor':'middle','font-size':11,fill:'#7b8894'});
+    t.textContent=yr===0?'0':'Yr '+yr; svg.appendChild(t);
+  }
+  const paths={rent:p=>p.rentCum,own:p=>p.ownNet};
+  const labels=[];
+  for(const k in paths){
+    const d=s.series.map((p,i)=>(i?'L':'M')+x(p.m).toFixed(1)+' '+y(paths[k](p)).toFixed(1)).join('');
+    svg.appendChild(el('path',{d,fill:'none',stroke:COLORS[k],'stroke-width':2,'stroke-linecap':'round'}));
+    const last=s.series[s.series.length-1];
+    labels.push({k,xe:x(last.m),ye:y(paths[k](last))});
+  }
+  labels.sort((a,b)=>a.ye-b.ye);
+  for(let i=1;i<labels.length;i++){if(labels[i].ye-labels[i-1].ye<14)labels[i].ye=labels[i-1].ye+14;}
+  labels.forEach(({k,xe,ye})=>{
+    const t=el('text',{x:xe+6,y:ye+4,'font-size':11.5,'font-weight':600,fill:'#4a5a6a'});
+    t.textContent=k==='rent'?'Renting':'Owning (net)'; svg.appendChild(t);
+  });
+  const hover=el('rect',{x:padL,y:padT,width:W-padL-padR,height:H-padT-padB,fill:'transparent'});
+  const vline=el('line',{y1:padT,y2:H-padB,stroke:'#c6ccd2','stroke-width':1,'stroke-dasharray':'3 3',visibility:'hidden'});
+  svg.appendChild(vline); svg.appendChild(hover);
+  const tip=$('tip');
+  hover.addEventListener('mousemove',ev=>{
+    const r=svg.getBoundingClientRect();
+    const mx=(ev.clientX-r.left)*(W/r.width);
+    let m=Math.round((mx-padL)/(W-padL-padR)*months/3)*3; m=Math.max(0,Math.min(months,m));
+    const p=s.series.reduce((a,b)=>Math.abs(b.m-m)<Math.abs(a.m-m)?b:a);
+    vline.setAttribute('x1',x(p.m)); vline.setAttribute('x2',x(p.m)); vline.setAttribute('visibility','visible');
+    tip.style.display='block';
+    const wr=$('chartWrap').getBoundingClientRect();
+    let left=ev.clientX-wr.left+14; if(left>wr.width-200)left=ev.clientX-wr.left-200;
+    tip.style.left=left+'px'; tip.style.top=Math.max(0,ev.clientY-wr.top-56)+'px';
+    tip.innerHTML=`<div class="t">${p.m===0?'Start':'Month '+p.m+' (yr '+Math.ceil(p.m/12)+')'}</div>
+      <div class="r"><span style="color:${COLORS.rent}">●</span><span style="flex:1;padding:0 6px;color:#4a5a6a">Renting</span><b>${fmt$(p.rentCum)}</b></div>
+      <div class="r"><span style="color:${COLORS.own}">●</span><span style="flex:1;padding:0 6px;color:#4a5a6a">Owning (net)</span><b>${fmt$(p.ownNet)}</b></div>`;
+  });
+  hover.addEventListener('mouseleave',()=>{tip.style.display='none';vline.setAttribute('visibility','hidden');});
+}
+
+function drawTable(){
+  const s=state;
+  let h='<table class="datatable"><thead><tr><th>Point in time</th><th>Renting — total paid</th><th>Owning — net cost</th><th>Est. equity</th></tr></thead><tbody>';
+  for(let yr=1;yr<=s.horizon;yr++){
+    const p=s.series.reduce((a,b)=>Math.abs(b.m-yr*12)<Math.abs(a.m-yr*12)?b:a);
+    h+=`<tr><td>End of year ${yr}</td><td>${fmt$(p.rentCum)}</td><td>${fmt$(p.ownNet)}</td><td>${fmt$(p.eq||0)}</td></tr>`;
+  }
+  h+='</tbody></table>';
+  $('tableView').innerHTML=h;
+}
+
+$('tblToggle').addEventListener('click',()=>{
+  const t=$('tableView'),c=$('chartWrap'),showing=t.style.display!=='none';
+  t.style.display=showing?'none':'block'; c.style.display=showing?'block':'none';
+  $('tblToggle').textContent=showing?'View as table':'View as chart';
+});
+document.querySelectorAll('#inputs input,#inputs select').forEach(i=>i.addEventListener('input',compute));
+window.addEventListener('resize',()=>state&&drawChart());
+compute();
+
+/* Sync defaults from pricing-config.json (single source of truth). Falls back to
+   the HTML defaults when the file isn't served (prototype mode). */
+fetch('pricing-config.json').then(r=>r.ok?r.json():null).then(c=>{if(!c)return;try{
+  const set=(id,v)=>{const e=document.getElementById(id);if(e&&v!=null)e.value=v;};
+  set('price',c.plans[0].price); set('rate',c.rates.programs.CONV.rate);
+  set('taxRate',c.community.effectiveTaxRatePct); set('ins',c.community.insuranceMonthlyEst);
+  set('hoa',c.community.hoaMonthly); set('closing',c.fees.closingCostsEst);
+  const inc=document.getElementById('incentive');
+  if(inc&&+inc.value>c.incentive.builderMax)inc.value=c.incentive.builderMax;
+  compute();
+}catch(e){}}).catch(()=>{});
+</script>
+</body>
+</html>

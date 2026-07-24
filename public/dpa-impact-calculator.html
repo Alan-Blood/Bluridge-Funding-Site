@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<title>Down Payment Assistance Calculator — Summit Home Loans</title>
+<style>
+  :root{
+    --navy:#1B3A5C; --navy-2:#254B73; --gold:#1256C4; --gold-dark:#0C43A0;
+    --ink:#1c2733; --ink-2:#4a5a6a; --ink-3:#5d6b78;
+    --surface:#fcfcfb; --card:#ffffff; --line:#e4e7ea; --grid:#eef1f3;
+    --base:#1F9469; --assist:#2F66B3; /* validated pair */
+    --radius:12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--surface);color:var(--ink);line-height:1.45;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 16px 48px}
+  header.brand{background:var(--navy);color:#fff;padding:18px 16px;margin-bottom:20px}
+  header.brand .wrap{padding:0 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .logo{font-weight:800;font-size:19px;letter-spacing:.06em}
+  .logo small{display:block;font-weight:400;font-size:10.5px;letter-spacing:.14em;color:#c8d3de}
+  .brand-right{font-size:12px;color:#c8d3de;text-align:right}
+  .brand-right a{color:#fff}
+  h1{font-size:clamp(21px,3.4vw,28px);color:var(--navy);margin:6px 0 4px}
+  .sub{color:var(--ink-2);font-size:14.5px;max-width:66ch;margin-bottom:18px}
+  .grid{display:grid;grid-template-columns:320px 1fr;gap:20px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);margin-bottom:12px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:3px}
+  .field input,.field select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px;color:var(--ink);background:#fff}
+  .field input:focus,.field select:focus{outline:2px solid var(--navy-2);outline-offset:1px;border-color:var(--navy-2)}
+  .hint{font-size:11px;color:var(--ink-3);margin-top:2px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .divider{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);margin:14px 0 8px;border-top:1px solid var(--grid);padding-top:10px}
+  .stackpick{display:flex;flex-direction:column;gap:8px}
+  .stackpick label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;font-size:13px}
+  .stackpick label:has(input:checked){border-color:var(--navy-2);background:#f4f8fc;box-shadow:0 0 0 1px var(--navy-2)}
+  .stackpick input{margin-top:3px;accent-color:var(--navy-2)}
+  .stackpick b{display:block;font-size:13.5px;color:var(--navy)}
+  .stackpick .d{color:var(--ink-2);font-size:12px}
+  .duel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+  @media(max-width:640px){.duel{grid-template-columns:1fr}}
+  .side{border-top:4px solid;border-radius:var(--radius);background:var(--card);border:1px solid var(--line);border-top-width:4px;padding:16px}
+  .side.base{border-top-color:var(--base)} .side.assist{border-top-color:var(--assist)}
+  .side h3{font-size:14px;color:var(--navy)}
+  .side .tag{font-size:11.5px;color:var(--ink-3);display:block;margin-bottom:8px;min-height:28px}
+  .big{font-size:27px;font-weight:800;letter-spacing:-.01em}
+  .big small{font-size:12px;font-weight:500;color:var(--ink-3)}
+  .kv{display:flex;justify-content:space-between;font-size:12.8px;padding:4px 0;border-top:1px dashed var(--grid);gap:8px}
+  .kv .lbl{color:var(--ink-2)} .kv b{font-weight:650;white-space:nowrap}
+  .verdict{border-radius:var(--radius);background:var(--navy);color:#fff;padding:16px 18px;margin-bottom:16px;font-size:15px}
+  .verdict b{color:#A8C820}
+  .verdict .small{font-size:12px;color:#c8d3de;margin-top:4px}
+  .oblig{background:#f4f6f8;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:12.5px;color:var(--ink-2);margin-bottom:16px}
+  .oblig h4{font-size:12.5px;color:var(--ink);margin-bottom:4px}
+  .oblig ul{margin-left:18px}
+  .oblig li{margin-bottom:3px}
+  .warn{background:#FCF4E4;border:1px solid #ecd9ac;border-radius:8px;font-size:12px;color:#6b5310;padding:8px 10px;margin-bottom:14px;display:none}
+  .elig{background:#eef4ee;border:1px solid #cfe0cf;border-radius:10px;padding:12px 14px;font-size:12.5px;color:#2e4a2e;margin-bottom:16px}
+  .elig h4{font-size:12.5px;margin-bottom:4px;color:#1e3a1e}
+  .disclose{margin-top:22px;font-size:12px;color:var(--ink-2);border-top:2px solid var(--line);padding-top:16px}
+  .disclose h4{font-size:12.5px;color:var(--ink);margin:10px 0 4px}
+  .disclose p{margin-bottom:7px;max-width:100ch}
+  .eho{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--ink-3);font-size:11.5px}
+  .cta{background:var(--gold);color:#fff;border:none;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;width:100%;margin-top:6px}
+  .cta:hover{background:var(--gold-dark)}
+  .cta:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--navy-2);outline-offset:2px}
+
+  :root{--display:'Rajdhani',system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+  .logo{display:flex;align-items:center;gap:11px}
+  .logo .logomark{width:30px;height:auto;flex:none;color:#fff}
+  .logo .wm{font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:.16em;line-height:.82;text-transform:uppercase;color:#fff}
+  .logo .wm small{display:block;font-weight:500;font-size:7.5px;letter-spacing:.3em;color:#c8d3de;margin-top:3px}
+  .logo .lo-nmls{align-self:center;font-size:9px;letter-spacing:.05em;color:#9fb0c0}
+  @media(max-width:560px){.logo .lo-nmls{display:none}}
+  h1,.sec{font-family:var(--display);letter-spacing:.01em}
+</style>
+</head>
+<body>
+<header class="brand">
+  <div class="wrap">
+    <div class="logo">
+      <svg class="logomark" viewBox="0 0 280 132" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M14 118 L74 54 L104 86 L140 40 L176 86 L206 50 L266 118"/>
+          <path d="M103 85 L140 49 L177 85" stroke-width="9"/>
+          <path d="M103 85 L94 94 M177 85 L186 94"/>
+        </g>
+        <g fill="none" stroke="currentColor">
+          <rect x="128" y="88" width="24" height="24" rx="1.5" stroke-width="6"/>
+          <path d="M140 88 V112 M128 100 H152" stroke-width="4"/>
+        </g>
+      </svg>
+      <span class="wm">SUMMIT<small>HOME&nbsp;LOANS</small></span>
+      <span class="lo-nmls">NMLS&nbsp;#1790749</span>
+    </div>
+    <div class="brand-right"><a href="index.html" style="color:#c8d3de;font-size:11.5px;display:block;margin-bottom:2px">&larr; Back to the community</a>Call or text Dillan Lewis, NMLS #1337516<br><a href="tel:8016785347">801-678-5347</a></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <h1>What Could Assistance Programs Do For You?</h1>
+  <p class="sub">Utah offers real help for buyers of new townhomes — including up to <b>$20,000</b> from the state's First-Time Homebuyer Assistance Program and down-payment second mortgages through Utah Housing.<sup>1</sup> Pick a program combination below and see how it changes your cash to close and monthly payment compared to going without.<sup>2</sup></p>
+
+  <div class="grid">
+    <div class="card" id="inputs">
+      <h2>Your Numbers</h2>
+      <div class="field"><label for="price">Purchase price</label><input id="price" type="number" value="389000" step="1000" min="50000"></div>
+      <div class="field"><label for="rate">Interest rate (%) — 30-yr fixed first mortgage</label><input id="rate" type="number" value="6.5" step="0.125" min="1" max="12">
+        <div class="hint">Example rate you enter — not a rate offered by Summit Home Loans. Assistance-program first mortgages have their own rates; ask for current quotes with APR.</div></div>
+      <div class="field"><label for="closing">Est. closing costs &amp; prepaids ($)</label><input id="closing" type="number" value="9500" step="250" min="0"></div>
+      <div class="field"><label for="incentive">Builder incentive applied to closing costs ($)</label><input id="incentive" type="number" value="9500" step="500" min="0">
+        <div class="hint">Up to $15,000 available toward closing costs, buydowns, or upgrades when financing through Summit Home Loans — subject to loan-program contribution limits. Set to the amount you'd point at closing costs here.</div></div>
+      <div class="row2">
+        <div class="field"><label for="taxRate">Property tax (%/yr)</label><input id="taxRate" type="number" value="0.60" step="0.01" min="0"></div>
+        <div class="field"><label for="ins">Insurance ($/mo)</label><input id="ins" type="number" value="85" step="5" min="0"></div>
+      </div>
+      <div class="field"><label for="hoa">HOA dues ($/mo)</label><input id="hoa" type="number" value="150" step="5" min="0"></div>
+
+      <div class="divider">Choose a program combination</div>
+      <div class="stackpick" id="stackpick">
+        <label><input type="radio" name="stack" value="uhc6sb" checked>
+          <span><b>Utah Housing + 6% DPA second + $20K state program</b>
+          <span class="d">Max help: FHA-based UHC first, 6% second covers down payment + some costs, SB240 adds $20K (new construction ≤ $450K, first-time buyers).</span></span></label>
+        <label><input type="radio" name="stack" value="uhc35sb">
+          <span><b>Utah Housing + 3.5% deferred second + $20K state program</b>
+          <span class="d">Deferred second has <i>no monthly payment</i>; covers minimum down payment. SB240 $20K goes to closing costs/buydown.</span></span></label>
+        <label><input type="radio" name="stack" value="chenoa5">
+          <span><b>FHA + Chenoa Fund 5%</b>
+          <span class="d">No income limits, no first-time requirement, 600+ credit. 5% covers the 3.5% down payment + ~1.5% toward costs. Repayable second.</span></span></label>
+        <label><input type="radio" name="stack" value="chenoa35">
+          <span><b>FHA + Chenoa Fund 3.5% (forgivable option)</b>
+          <span class="d">Covers the full FHA down payment; forgivable after 36 on-time first-mortgage payments (terms apply).</span></span></label>
+      </div>
+      <div class="field" style="margin-top:12px"><label for="secRate">Assumed rate on repayable second (%)</label><input id="secRate" type="number" value="7.5" step="0.125" min="1" max="14">
+        <div class="hint">UHC seconds price at the first-mortgage rate + 1%. Chenoa repayable-second rates vary — this is an editable assumption, not a quote.</div></div>
+      <button class="cta" onclick="location.href='tel:8016785347'">Check my eligibility →</button>
+    </div>
+
+    <div>
+      <div class="warn" id="warnCap"></div>
+      <div class="duel">
+        <div class="side base">
+          <h3>Without Assistance</h3>
+          <span class="tag">FHA, 3.5% down from your own funds</span>
+          <div class="big" id="baseCtc">—<small> cash to close</small></div>
+          <div class="kv"><span class="lbl">Down payment (3.5%)</span><b id="baseDown">—</b></div>
+          <div class="kv"><span class="lbl">Closing costs after builder incentive</span><b id="baseClose">—</b></div>
+          <div class="kv"><span class="lbl">Est. monthly payment (PITI + HOA)</span><b id="basePay">—</b></div>
+        </div>
+        <div class="side assist">
+          <h3>With <span id="stackName">Assistance</span></h3>
+          <span class="tag" id="stackTag">—</span>
+          <div class="big" id="asstCtc">—<small> cash to close</small></div>
+          <div class="kv"><span class="lbl">Assistance applied</span><b id="asstAmt">—</b></div>
+          <div class="kv"><span class="lbl">Your own funds needed</span><b id="asstOwn">—</b></div>
+          <div class="kv"><span class="lbl">Est. monthly payment <span id="inclSecond">(incl. second)</span></span><b id="asstPay">—</b></div>
+          <div class="kv" id="secRow" style="display:none"><span class="lbl">…of which, second-mortgage payment</span><b id="secPay">—</b></div>
+        </div>
+      </div>
+
+      <div class="verdict" id="verdict">—</div>
+
+      <div class="oblig">
+        <h4>What you'd owe back — the honest part</h4>
+        <ul id="obligList"></ul>
+      </div>
+
+      <div class="elig" id="eligBox">
+        <h4>Key eligibility for this combination</h4>
+        <ul id="eligList" style="margin-left:18px"></ul>
+      </div>
+
+      <div class="card" style="text-align:center">
+        <h2 style="text-transform:none;font-size:16px;color:var(--navy);margin-bottom:6px">Program funds are limited and change often.</h2>
+        <p style="font-size:13.5px;color:var(--ink-2);margin-bottom:10px">The state's $20K program is first-come, first-served. Dillan can check live program availability and your eligibility in one call — no cost, no obligation.</p>
+        <button class="cta" style="max-width:340px" onclick="location.href='tel:8016785347'">Call or text 801-678-5347</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="disclose">
+    <h4>Assumptions, footnotes &amp; disclosures</h4>
+    <p><sup>1</sup> Assistance programs referenced here — including the Utah First-time Homebuyer Assistance Program (up to $20,000, new-construction homes priced up to $450,000, administered by Utah Housing Corporation), Utah Housing down payment assistance second mortgages, and the Chenoa Fund (CBC Mortgage Agency) — are offered by government agencies and independent providers, <b>not by Summit Home Loans</b>. Summit Home Loans is not affiliated with, endorsed by, or acting on behalf of any government agency. Each program has its own eligibility requirements (including income limits, credit minimums, first-time-buyer rules, price caps, occupancy, and homebuyer education), funds are limited and first-come first-served, and assistance is not guaranteed. Program details shown were compiled from program sources as of July 2026 and may have changed.</p>
+    <p><sup>2</sup> All results are <b>estimates for illustration only</b>, based on the numbers you enter and simplified program modeling, and are <b>not an offer or extension of credit, a rate quote, a prequalification, an approval, or a commitment to lend</b>. Rates you enter may not be available to you. Estimated monthly payments include first-mortgage principal and interest, estimated property taxes and insurance, HOA dues, FHA mortgage insurance (annual MIP est. 0.55%; upfront MIP 1.75% assumed financed), and — where the combination includes a repayable second mortgage — the second's estimated payment at the rate you entered. Deferred and forgivable assistance must still be repaid in the circumstances described above. Actual program amounts, structures, rates, and combinations are determined by the program administrators and underwriting; some combinations shown may not be available together for every buyer. Builder incentive is subject to loan-program limits on interested-party contributions and is available only with financing through Summit Home Loans; you are free to use any lender, but the incentive will not apply.</p>
+    <p>Summit Home Loans, LLC · NMLS #1790749 · Licensed in Utah · <a href="https://www.nmlsconsumeraccess.org" rel="noopener">www.nmlsconsumeraccess.org</a>. This is not an offer to extend credit in any other state. Dillan Lewis, NMLS #1337516.</p>
+    <div class="eho">🏠 Equal Housing Opportunity</div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const fmt$=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+function pAndI(loan,annualRate,months=360){if(annualRate<=0)return loan/months;const r=annualRate/100/12;return loan*r/(1-Math.pow(1+r,-months));}
+
+const STACKS={
+  uhc6sb:{name:'Utah Housing + 6% Second + $20K State Program',tag:'UHC FHA first · 6% amortizing second · SB240 $20K third'},
+  uhc35sb:{name:'Utah Housing + 3.5% Deferred + $20K State Program',tag:'UHC FHA first · 3.5% deferred second (no payment) · SB240 $20K third'},
+  chenoa5:{name:'FHA + Chenoa Fund 5%',tag:'FHA first · Chenoa 5% repayable second'},
+  chenoa35:{name:'FHA + Chenoa Fund 3.5%',tag:'FHA first · Chenoa 3.5% forgivable second'}
+};
+
+function compute(){
+  const price=+$('price').value||0, rate=+$('rate').value||0, closing=+$('closing').value||0;
+  let incentive=+$('incentive').value||0;
+  const taxRate=+$('taxRate').value||0, ins=+$('ins').value||0, hoa=+$('hoa').value||0;
+  const secRate=+$('secRate').value||0;
+  const stack=document.querySelector('input[name=stack]:checked').value;
+
+  // FHA IPC cap 6% of price for builder incentive toward costs
+  const cap=0.06*price;
+  const w=$('warnCap');
+  if(incentive>cap){ w.style.display='block'; w.textContent=`FHA limits builder credits toward closing costs to about ${fmt$(cap)} at this price — the amount above that can go to upgrades instead. Using ${fmt$(cap)} here.`; incentive=cap; }
+  else if(incentive>closing){ w.style.display='block'; w.textContent=`Builder credit can't exceed actual closing costs and prepaids — using ${fmt$(closing)} toward costs; the rest can fund a buydown or upgrades.`; incentive=closing; }
+  else w.style.display='none';
+
+  const down=price*0.035;
+  const baseLoan=price-down, loan=baseLoan*1.0175; // financed UFMIP
+  const tax=price*taxRate/100/12, mip=baseLoan*0.0055/12;
+  const fixedMo=tax+ins+hoa+mip;
+  const piFirst=pAndI(loan,rate);
+  const netClosing=Math.max(closing-incentive,0);
+
+  // Baseline: own funds cover down + net closing
+  const base={ctc:down+netClosing,down,close:netClosing,pay:piFirst+fixedMo};
+
+  // Stacks
+  let a={amt:0,ctc:0,own:0,pay:piFirst+fixedMo,secPay:0,oblig:[],elig:[]};
+  if(stack==='uhc6sb'){
+    // Second is sized to the down payment need (up to the 6% max); SB240 covers closing costs.
+    const secondMax=0.06*loan, second=Math.min(secondMax,down);
+    const sbApplied=Math.min(20000,netClosing+Math.max(down-second,0));
+    a.amt=second+sbApplied; a.max=secondMax+20000;
+    a.secPay=pAndI(second,rate+1);
+    a.pay=piFirst+fixedMo+a.secPay;
+    a.own=Math.max(down+netClosing-second-sbApplied,0);
+    a.ctc=a.own;
+    a.oblig=[
+      `The Utah Housing second (${fmt$(second)}, sized to your down payment; up to ${fmt$(secondMax)} available) is a 30-year loan at the first-mortgage rate + 1% — its est. ${fmt$(a.secPay)}/mo payment is included above.`,
+      `The state assistance (${fmt$(sbApplied)} applied of $20,000 available) has no monthly payment; when you sell or refinance you repay the lesser of the amount received or 50% of your equity gain. Unused amounts can fund a permanent rate buydown instead.`,
+      `Assistance only covers actual down payment, closing costs, and eligible buydowns — programs don't pay cash out.`];
+    a.elig=[`First-time buyer (no ownership in past 3 years) · 660+ credit for FirstHome (620+ for other UHC options)`,
+      `New-construction home priced ≤ $450,000 (SB240) — this community qualifies if under cap`,
+      `Weber County income limits: about $141,400 (1–2 person) / $164,600 (3+) for FirstHome`,
+      `Must use a Utah Housing first mortgage through a participating lender · occupy within 60 days`];
+  } else if(stack==='uhc35sb'){
+    const secondMax=0.035*loan, second=Math.min(secondMax,down);
+    const sbApplied=Math.min(20000,netClosing+Math.max(down-second,0));
+    a.amt=second+sbApplied; a.secPay=0;
+    a.pay=piFirst+fixedMo;
+    a.own=Math.max(down+netClosing-second-sbApplied,0); a.ctc=a.own;
+    a.oblig=[
+      `The deferred second (${fmt$(second)}) has no monthly payment; it accrues deferred simple interest and is repaid when you sell, refinance, or pay off the loan.`,
+      `The state assistance (${fmt$(sbApplied)} applied of $20,000 available) has no monthly payment; repay the lesser of the amount received or 50% of your equity gain at sale/refinance. Unused amounts can fund a permanent rate buydown instead.`];
+    a.elig=[`First-time buyer · UHC credit minimums apply (660+ FirstHome / 620+ others)`,
+      `New-construction home priced ≤ $450,000 (SB240)`,
+      `Weber County UHC income limits apply`,
+      `Utah Housing first mortgage required · occupy within 60 days`];
+  } else if(stack==='chenoa5'){
+    const second=Math.min(0.05*price, down+netClosing);
+    a.amt=second;
+    a.secPay=pAndI(second,secRate);
+    a.pay=piFirst+fixedMo+a.secPay;
+    a.own=Math.max(down+netClosing-second,0); a.ctc=a.own;
+    a.oblig=[
+      `The Chenoa 5% second (${fmt$(second)}) is repayable — its est. ${fmt$(a.secPay)}/mo payment (at the rate you entered) is included above. Actual Chenoa terms vary; ask for current pricing.`];
+    a.elig=[`No income limits · no first-time-buyer requirement`,
+      `Minimum 600 credit score (lowest-middle score)`,
+      `FHA first mortgage · primary residence`,
+      `Homebuyer counseling required at some credit tiers`];
+  } else {
+    const second=0.035*price;
+    a.amt=second; a.secPay=0;
+    a.pay=piFirst+fixedMo;
+    a.own=Math.max(down+netClosing-second,0); a.ctc=a.own;
+    a.oblig=[
+      `The Chenoa 3.5% forgivable second (${fmt$(second)}) has no monthly payment and is forgiven after 36 consecutive on-time payments on your first mortgage. A missed payment restarts the 36-month clock; if you sell or refinance before forgiveness, it's repaid in full.`];
+    a.elig=[`No income limits · no first-time-buyer requirement`,
+      `Minimum 600 credit score`,
+      `FHA first mortgage · primary residence`,
+      `36 on-time first-mortgage payments for forgiveness`];
+  }
+
+  render(base,a,stack);
+}
+
+function render(base,a,stack){
+  $('baseCtc').innerHTML=fmt$(base.ctc)+'<small> cash to close</small>';
+  $('baseDown').textContent=fmt$(base.down);
+  $('baseClose').textContent=fmt$(base.close);
+  $('basePay').textContent=fmt$(base.pay)+'/mo';
+
+  $('stackName').textContent=STACKS[stack].name;
+  $('stackTag').textContent=STACKS[stack].tag;
+  $('asstCtc').innerHTML=fmt$(a.ctc)+'<small> cash to close</small>';
+  $('asstAmt').textContent=fmt$(a.amt);
+  $('asstOwn').textContent=fmt$(a.ctc);
+  $('asstPay').textContent=fmt$(a.pay)+'/mo';
+  $('inclSecond').style.display=a.secPay>0?'inline':'none';
+  $('secRow').style.display=a.secPay>0?'flex':'none';
+  if(a.secPay>0)$('secPay').textContent=fmt$(a.secPay)+'/mo';
+
+  const saved=base.ctc-a.ctc, payDiff=a.pay-base.pay;
+  let v=`This combination could cut your cash to close by <b>${fmt$(saved)}</b> — from ${fmt$(base.ctc)} to <b>${fmt$(a.ctc)}</b>`;
+  v+= payDiff>1? `, with a monthly payment about ${fmt$(payDiff)} higher than paying your own down payment.` : `, with no increase in monthly payment.`;
+  $('verdict').innerHTML=v+`<div class="small">Estimates only — eligibility, program availability, and final numbers are determined by the program administrators and underwriting.</div>`;
+
+  $('obligList').innerHTML=a.oblig.map(o=>`<li>${o}</li>`).join('');
+  $('eligList').innerHTML=a.elig.map(o=>`<li>${o}</li>`).join('');
+}
+
+document.querySelectorAll('#inputs input').forEach(i=>i.addEventListener('input',compute));
+document.querySelectorAll('input[name=stack]').forEach(i=>i.addEventListener('change',compute));
+compute();
+
+/* Sync defaults from pricing-config.json (single source of truth). Falls back to
+   the HTML defaults when the file isn't served (prototype mode). */
+fetch('pricing-config.json').then(r=>r.ok?r.json():null).then(c=>{if(!c)return;try{
+  const set=(id,v)=>{const e=document.getElementById(id);if(e&&v!=null)e.value=v;};
+  set('price',c.plans[0].price); set('rate',c.rates.programs.CONV.rate);
+  set('taxRate',c.community.effectiveTaxRatePct); set('ins',c.community.insuranceMonthlyEst);
+  set('hoa',c.community.hoaMonthly); set('closing',c.fees.closingCostsEst);
+  const inc=document.getElementById('incentive');
+  if(inc&&+inc.value>c.incentive.builderMax)inc.value=c.incentive.builderMax;
+  compute();
+}catch(e){}}).catch(()=>{});
+</script>
+</body>
+</html>

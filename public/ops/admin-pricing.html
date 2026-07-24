@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing Config Admin — Summit Home Loans</title>
+<!-- INTERNAL TOOL — never link publicly. Production: put behind auth; POST publishes to the site + archives the version. -->
+<style>
+  :root{--navy:#1B3A5C;--navy-2:#254B73;--gold:#1256C4;--gold-dark:#0C43A0;--ink:#1c2733;--ink-2:#4a5a6a;--ink-3:#7b8894;
+    --surface:#f4f6f8;--card:#fff;--line:#e4e7ea;--ok:#2e5a2e;--okbg:#eef4ee;--warn:#6b5310;--warnbg:#FCF4E4;--bad:#8a2a2a;--badbg:#fbeaea}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--surface);color:var(--ink);line-height:1.45;font-size:14px}
+  header{background:var(--navy);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  header b{font-size:16px;letter-spacing:.04em}
+  header small{color:#c8d3de;display:block;font-size:11px}
+  .wrap{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+  .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-3);margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline}
+  .card h2 .status{font-size:11px;text-transform:none;letter-spacing:0}
+  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .field{margin-bottom:10px}
+  .field label{display:block;font-size:11.5px;font-weight:600;color:var(--ink-2);margin-bottom:3px}
+  .field input,.field select,.field textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff;color:var(--ink)}
+  .field input:focus{outline:2px solid var(--navy-2)}
+  .hint{font-size:10.5px;color:var(--ink-3);margin-top:2px}
+  .pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+  .pill.ok{background:var(--okbg);color:var(--ok)} .pill.warn{background:var(--warnbg);color:var(--warn)} .pill.bad{background:var(--badbg);color:var(--bad)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);padding:6px;border-bottom:2px solid var(--line)}
+  td{padding:4px 6px;border-bottom:1px solid #f0f2f4}
+  td input{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;font-size:13px}
+  .btn{border:none;border-radius:10px;font-weight:700;cursor:pointer;padding:12px 20px;font-size:14px}
+  .btn-gold{background:var(--gold);color:#fff} .btn-gold:hover{background:var(--gold-dark)}
+  .btn-gold:disabled{background:#ddd3bb;cursor:not-allowed}
+  .btn-line{background:#fff;border:1.5px solid var(--line);color:var(--navy)}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  #issues{margin-top:10px}
+  #issues div{padding:8px 12px;border-radius:8px;font-size:12.5px;margin-bottom:6px}
+  #issues .err{background:var(--badbg);color:var(--bad)} #issues .wrn{background:var(--warnbg);color:var(--warn)}
+  .preview{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:12.5px;color:var(--ink-2)}
+  .preview b{color:var(--navy)}
+  #log{font-size:12px;color:var(--ink-2)}
+  #log li{margin-bottom:4px;margin-left:16px}
+  .check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:8px 0}
+  .check input{width:18px;height:18px;margin-top:1px;accent-color:var(--navy-2)}
+</style>
+</head>
+<body>
+<header>
+  <div><b>SUMMIT · Pricing Config Admin</b><small>Internal tool — drives all payment examples on community sites</small></div>
+  <div class="toolbar">
+    <label class="btn btn-line" style="cursor:pointer">Load config file<input type="file" id="fileIn" accept=".json" style="display:none"></label>
+    <button class="btn btn-gold" id="publishBtn" onclick="publish()">Validate &amp; Publish ↓</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <h2>Freshness dashboard <span class="status" id="freshness"></span></h2>
+    <div class="row" id="freshTiles"></div>
+  </div>
+
+  <div class="card">
+    <h2>Rates — refresh 2–3× weekly <span class="status" id="rateStatus"></span></h2>
+    <div class="row">
+      <div class="field"><label>As-of date</label><input type="date" id="r_asOf"></div>
+      <div class="field"><label>Stale after (days)</label><input type="number" id="r_stale" min="1" max="30"></div>
+      <div class="field" style="grid-column:span 2"><label>Source (PPE quote reference)</label><input id="r_source"><div class="hint">Reg Z 1026.24(a): only advertise terms actually available. Record where this rate came from.</div></div>
+    </div>
+    <table>
+      <thead><tr><th>Program</th><th>Note rate %</th><th>Points</th><th>Min down %</th><th>Assumptions shown with rate</th></tr></thead>
+      <tbody id="rateRows"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Community costs <span class="status" id="commStatus"></span></h2>
+    <div class="row">
+      <div class="field"><label>Effective tax rate (%/yr of market value)</label><input type="number" step="0.01" id="c_tax"><div class="hint">After Utah's 45% primary-residence exemption. Update when county certified rates publish.</div></div>
+      <div class="field"><label>Tax year</label><input type="number" id="c_taxYear"></div>
+      <div class="field"><label>Insurance est. ($/mo)</label><input type="number" id="c_ins"></div>
+      <div class="field"><label>Policy type</label><select id="c_ptype"><option>HO-3</option><option>HO-6</option></select><div class="hint">HO-6 only if HOA master policy covers structures.</div></div>
+      <div class="field"><label>HOA dues ($/mo)</label><input type="number" id="c_hoa"></div>
+      <div class="field"><label>HOA budget date</label><input type="date" id="c_hoaDate"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Mortgage insurance <span class="status" id="miStatus"></span></h2>
+    <div class="row" style="margin-bottom:8px">
+      <div class="field"><label>Conv. MI card source</label><input id="m_src"></div>
+      <div class="field"><label>Card updated</label><input type="date" id="m_upd"><div class="hint">Refresh quarterly.</div></div>
+      <div class="field"><label>FHA annual MIP &gt;95 LTV (%)</label><input type="number" step="0.01" id="m_fhaHi"></div>
+      <div class="field"><label>VA fee, first use &lt;5% down (%)</label><input type="number" step="0.01" id="m_vaFee"></div>
+    </div>
+    <table>
+      <thead><tr><th>FICO ≥</th><th>LTV ≤97</th><th>≤95</th><th>≤90</th><th>≤85</th></tr></thead>
+      <tbody id="miRows"></tbody>
+    </table>
+    <div class="hint">Annual PMI % of loan (borrower-paid monthly, estimates). Always displayed to consumers as "estimated."</div>
+  </div>
+
+  <div class="card">
+    <h2>Plans &amp; incentive <span class="status"></span></h2>
+    <table>
+      <thead><tr><th>Plan</th><th>Price</th><th>Beds</th><th>Sq ft</th><th>Status</th></tr></thead>
+      <tbody id="planRows"></tbody>
+    </table>
+    <div class="row" style="margin-top:10px">
+      <div class="field"><label>Builder incentive max ($)</label><input type="number" id="i_max"></div>
+      <div class="field"><label>Incentive expires</label><input type="date" id="i_exp"></div>
+      <div class="field"><label>Est. closing costs ($)</label><input type="number" id="f_close"></div>
+      <div class="field"><label>Est. prepaid finance charges ($, APR calc)</label><input type="number" id="f_pfc"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Assistance program facts <span class="status" id="dpaStatus"></span></h2>
+    <div class="row">
+      <div class="field"><label>SB240 funds available?</label><select id="d_sb"><option value="true">Yes</option><option value="false">No / unknown</option></select></div>
+      <div class="field"><label>SB240 verified</label><input type="date" id="d_sbDate"><div class="hint">Verify monthly while marketing is active.</div></div>
+      <div class="field"><label>UHC income limit 1–2 person ($)</label><input type="number" id="d_inc12"></div>
+      <div class="field"><label>UHC verified</label><input type="date" id="d_uhcDate"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Live preview — what a buyer will see</h2>
+    <div class="preview" id="preview"></div>
+  </div>
+
+  <div class="card">
+    <h2>Publish</h2>
+    <div class="row">
+      <div class="field"><label>Edited by</label><input id="p_by"></div>
+      <div class="field"><label>Change note</label><input id="p_note" placeholder="e.g., rates refreshed from PPE"></div>
+      <div class="field"><label>PLM reviewer name</label><input id="p_plm"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="p_plmOk"><span>As Principal Lending Manager (or designee), I have reviewed this version's rates, assumptions, and consumer-facing figures for compliance with applicable federal and state advertising requirements. <span class="hint" style="display:inline">(Utah Admin Code R162-2c-301a(2)(a)(viii))</span></span></label>
+    <div id="issues"></div>
+    <div class="toolbar" style="margin-top:8px">
+      <button class="btn btn-gold" onclick="publish()">Validate &amp; Publish ↓</button>
+      <span class="hint">Prototype: "publish" validates and downloads pricing-config.json (place it next to the site files). Production: POSTs to the site and archives the version — every published version is retained 4 years.</span>
+    </div>
+    <h2 style="margin-top:16px">Version log (this session)</h2>
+    <ul id="log"></ul>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const fmt$=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+let cfg=null;
+
+const DEFAULT_CFG={ /* mirrors pricing-config.json sample */
+ meta:{version:1,updatedAt:"",updatedBy:"",plmReviewedBy:"",plmReviewedAt:"",changeNote:""},
+ community:{name:"Harvest Point",city:"West Haven",county:"Weber",taxDistrict:"",taxYear:2026,effectiveTaxRatePct:0.60,insuranceMonthlyEst:85,insuranceQuoteSource:"",insurancePolicyType:"HO-3",hoaMonthly:150,hoaBudgetDate:"2026-01-01",masterPolicyCoversStructure:false},
+ rates:{asOfDate:"2026-07-23",source:"",staleAfterDays:7,programs:{
+   CONV:{rate:6.5,assumptions:"780 FICO, 97% LTV, 0 points, 30-day lock, owner-occupied",points:0,minDownPct:3},
+   FHA:{rate:6.25,assumptions:"680 FICO, 96.5% LTV, 0 points, 30-day lock, owner-occupied",points:0,minDownPct:3.5},
+   VA:{rate:6.125,assumptions:"700 FICO, 100% LTV, 0 points, 30-day lock, owner-occupied",points:0,minDownPct:0}}},
+ mi:{conventional:{source:"[MI partner rate card]",updatedAt:"2026-07-01",grid:[
+   {ficoMin:760,ltv97:0.45,ltv95:0.38,ltv90:0.30,ltv85:0.21},
+   {ficoMin:740,ltv97:0.55,ltv95:0.48,ltv90:0.36,ltv85:0.25},
+   {ficoMin:720,ltv97:0.70,ltv95:0.60,ltv90:0.44,ltv85:0.29},
+   {ficoMin:700,ltv97:0.87,ltv95:0.75,ltv90:0.55,ltv85:0.35},
+   {ficoMin:680,ltv97:1.05,ltv95:0.90,ltv90:0.66,ltv85:0.41},
+   {ficoMin:660,ltv97:1.20,ltv95:1.05,ltv90:0.78,ltv85:0.48},
+   {ficoMin:620,ltv97:1.40,ltv95:1.25,ltv90:0.92,ltv85:0.58}]},
+  fha:{upfrontPct:1.75,annualPctLtvLe95:0.50,annualPctLtvGt95:0.55,lifeOfLoanBelowTenPctDown:true},
+  va:{fundingFee:{firstUseLt5:2.15,firstUse5to10:1.50,firstUseGe10:1.25,subsequentLt5:3.30},disabilityExempt:true},
+  usda:{upfrontPct:1.00,annualPct:0.35}},
+ fees:{prepaidFinanceChargesEst:2500,closingCostsEst:9500},
+ incentive:{builderMax:15000,eligibleUses:["closingCosts","permanentBuydown","temporaryBuydown","upgrades"],expires:"2026-12-31",termsUrl:"#terms"},
+ plans:[{name:"The Aspen",price:389000,beds:3,baths:2.5,sqft:1450,status:"available"},
+        {name:"The Birch",price:409000,beds:3,baths:2.5,sqft:1680,status:"quickMoveIn"},
+        {name:"The Cedar",price:419000,beds:4,baths:3,sqft:1950,status:"underContract"}],
+ dpa:{sb240:{maxAmount:20000,priceCap:450000,fundsAvailable:true,verifiedAt:"2026-07-23"},
+      uhc:{secondMaxPct:6,deferredMaxPct:3.5,incomeLimit12:141400,incomeLimit3plus:164600,verifiedAt:"2026-07-23"},
+      chenoa:{pctOptions:[3.5,5],minFico:600,verifiedAt:"2026-07-23"}}};
+
+function daysSince(d){ return d? Math.floor((Date.now()-new Date(d+"T12:00:00"))/(864e5)) : 9999; }
+
+function bind(){
+  const c=cfg;
+  $('r_asOf').value=c.rates.asOfDate; $('r_stale').value=c.rates.staleAfterDays; $('r_source').value=c.rates.source;
+  $('rateRows').innerHTML=Object.entries(c.rates.programs).map(([k,p])=>`<tr>
+    <td><b>${k}</b></td>
+    <td><input type="number" step="0.125" value="${p.rate}" onchange="cfg.rates.programs.${k}.rate=+this.value;refresh()"></td>
+    <td><input type="number" step="0.125" value="${p.points}" onchange="cfg.rates.programs.${k}.points=+this.value;refresh()"></td>
+    <td><input type="number" step="0.5" value="${p.minDownPct}" onchange="cfg.rates.programs.${k}.minDownPct=+this.value;refresh()"></td>
+    <td><input value="${p.assumptions}" onchange="cfg.rates.programs.${k}.assumptions=this.value;refresh()"></td></tr>`).join('');
+  $('c_tax').value=c.community.effectiveTaxRatePct; $('c_taxYear').value=c.community.taxYear;
+  $('c_ins').value=c.community.insuranceMonthlyEst; $('c_ptype').value=c.community.insurancePolicyType;
+  $('c_hoa').value=c.community.hoaMonthly; $('c_hoaDate').value=c.community.hoaBudgetDate;
+  $('m_src').value=c.mi.conventional.source; $('m_upd').value=c.mi.conventional.updatedAt;
+  $('m_fhaHi').value=c.mi.fha.annualPctLtvGt95; $('m_vaFee').value=c.mi.va.fundingFee.firstUseLt5;
+  $('miRows').innerHTML=c.mi.conventional.grid.map((r,i)=>`<tr><td><b>${r.ficoMin}</b></td>
+    ${['ltv97','ltv95','ltv90','ltv85'].map(k=>`<td><input type="number" step="0.01" value="${r[k]}" onchange="cfg.mi.conventional.grid[${i}].${k}=+this.value;refresh()"></td>`).join('')}</tr>`).join('');
+  $('planRows').innerHTML=c.plans.map((p,i)=>`<tr>
+    <td><input value="${p.name}" onchange="cfg.plans[${i}].name=this.value;refresh()"></td>
+    <td><input type="number" step="1000" value="${p.price}" onchange="cfg.plans[${i}].price=+this.value;refresh()"></td>
+    <td><input type="number" value="${p.beds}" onchange="cfg.plans[${i}].beds=+this.value"></td>
+    <td><input type="number" value="${p.sqft}" onchange="cfg.plans[${i}].sqft=+this.value"></td>
+    <td><select onchange="cfg.plans[${i}].status=this.value">${['available','quickMoveIn','underContract','soldOut'].map(s=>`<option ${p.status===s?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('');
+  $('i_max').value=c.incentive.builderMax; $('i_exp').value=c.incentive.expires||'';
+  $('f_close').value=c.fees.closingCostsEst; $('f_pfc').value=c.fees.prepaidFinanceChargesEst;
+  $('d_sb').value=String(c.dpa.sb240.fundsAvailable); $('d_sbDate').value=c.dpa.sb240.verifiedAt;
+  $('d_inc12').value=c.dpa.uhc.incomeLimit12; $('d_uhcDate').value=c.dpa.uhc.verifiedAt;
+  ['r_asOf','r_stale','r_source','c_tax','c_taxYear','c_ins','c_ptype','c_hoa','c_hoaDate','m_src','m_upd','m_fhaHi','m_vaFee','i_max','i_exp','f_close','f_pfc','d_sb','d_sbDate','d_inc12','d_uhcDate']
+    .forEach(id=>$(id).onchange=collect);
+  refresh();
+}
+function collect(){
+  const c=cfg;
+  c.rates.asOfDate=$('r_asOf').value; c.rates.staleAfterDays=+$('r_stale').value; c.rates.source=$('r_source').value;
+  c.community.effectiveTaxRatePct=+$('c_tax').value; c.community.taxYear=+$('c_taxYear').value;
+  c.community.insuranceMonthlyEst=+$('c_ins').value; c.community.insurancePolicyType=$('c_ptype').value;
+  c.community.hoaMonthly=+$('c_hoa').value; c.community.hoaBudgetDate=$('c_hoaDate').value;
+  c.mi.conventional.source=$('m_src').value; c.mi.conventional.updatedAt=$('m_upd').value;
+  c.mi.fha.annualPctLtvGt95=+$('m_fhaHi').value; c.mi.va.fundingFee.firstUseLt5=+$('m_vaFee').value;
+  c.incentive.builderMax=+$('i_max').value; c.incentive.expires=$('i_exp').value;
+  c.fees.closingCostsEst=+$('f_close').value; c.fees.prepaidFinanceChargesEst=+$('f_pfc').value;
+  c.dpa.sb240.fundsAvailable=$('d_sb').value==='true'; c.dpa.sb240.verifiedAt=$('d_sbDate').value;
+  c.dpa.uhc.incomeLimit12=+$('d_inc12').value; c.dpa.uhc.verifiedAt=$('d_uhcDate').value;
+  refresh();
+}
+
+function pAndI(loan,rate){const r=rate/100/12;return loan*r/(1-Math.pow(1+r,-360));}
+function refresh(){
+  const c=cfg;
+  // freshness tiles
+  const tiles=[
+    ['Rates',daysSince(c.rates.asOfDate),c.rates.staleAfterDays,c.rates.staleAfterDays*2],
+    ['Conv. MI card',daysSince(c.mi.conventional.updatedAt),92,180],
+    ['SB240 verified',daysSince(c.dpa.sb240.verifiedAt),31,60],
+    ['UHC verified',daysSince(c.dpa.uhc.verifiedAt),92,180],
+    ['HOA budget',daysSince(c.community.hoaBudgetDate),366,540]];
+  $('freshTiles').innerHTML=tiles.map(([n,d,warn,bad])=>{
+    const cls=d>bad?'bad':d>warn?'warn':'ok';
+    return `<div><span class="pill ${cls}">${n}</span><div class="hint" style="font-size:12px;margin-top:4px">${d>3000?'never':d+' days ago'}</div></div>`;}).join('');
+  const stale=daysSince(c.rates.asOfDate)>c.rates.staleAfterDays;
+  $('rateStatus').innerHTML=stale?'<span class="pill bad">STALE — site is suppressing payment examples</span>':'<span class="pill ok">fresh</span>';
+  // preview: conventional example on plan 1
+  const p=c.plans[0], pr=c.rates.programs.CONV;
+  const base=p.price*(1-pr.minDownPct/100);
+  const grid=c.mi.conventional.grid[0];
+  const pay=pAndI(base,pr.rate)+p.price*c.community.effectiveTaxRatePct/100/12+c.community.insuranceMonthlyEst+c.community.hoaMonthly+base*grid.ltv97/100/12;
+  $('preview').innerHTML=stale?
+    `<b>Rates are stale.</b> Buyers currently see: "We're updating today's pricing — call or text Dillan at 801-678-5347 for current numbers." No payment examples are displayed.`:
+    `${p.name} at ${fmt$(p.price)} · <b>${fmt$(pay)}/mo est.</b> — conventional, ${pr.minDownPct}% down, ${pr.rate}% (${pr.assumptions}), rate as of ${c.rates.asOfDate}. Includes est. taxes (${c.community.effectiveTaxRatePct}%/yr), insurance ${fmt$(c.community.insuranceMonthlyEst)}, HOA ${fmt$(c.community.hoaMonthly)}, est. PMI. Full trigger-term disclosure renders beneath this on the site.`;
+}
+
+function validate(){
+  const c=cfg, issues=[];
+  const err=(m)=>issues.push({t:'err',m}), wrn=(m)=>issues.push({t:'wrn',m});
+  if(daysSince(c.rates.asOfDate)>c.rates.staleAfterDays) wrn(`Rates are ${daysSince(c.rates.asOfDate)} days old (stale threshold ${c.rates.staleAfterDays}). You can publish, but the site will suppress payment examples until refreshed.`);
+  if(!c.rates.source||c.rates.source.includes('[')) err('Rate source is missing — record the PPE quote reference (actually-available-terms support).');
+  Object.entries(c.rates.programs).forEach(([k,p])=>{
+    if(p.rate<3||p.rate>12) err(`${k} rate ${p.rate}% looks wrong — double-check.`);
+    if(!p.assumptions) err(`${k} is missing rate assumptions — required next to any displayed rate.`);
+  });
+  if(c.community.effectiveTaxRatePct<0.3||c.community.effectiveTaxRatePct>1.2) wrn(`Effective tax rate ${c.community.effectiveTaxRatePct}% is outside the typical Weber County range (~0.5–0.7% after exemption).`);
+  const capMin=0.03*Math.min(...c.plans.map(p=>p.price));
+  if(c.incentive.builderMax>capMin) wrn(`Incentive ${fmt$(c.incentive.builderMax)} exceeds the 3% conventional IPC cap on the cheapest plan (${fmt$(capMin)}) — site handles this, just confirming it's intended.`);
+  if(c.incentive.expires&&daysSince(c.incentive.expires)>0) err('Builder incentive expiration date is in the past — renew or remove the incentive.');
+  if(daysSince(c.dpa.sb240.verifiedAt)>31) wrn('SB240 funding status was verified over a month ago — re-verify with Utah Housing before publishing urgency claims.');
+  if(!$('p_by').value) err('"Edited by" is required.');
+  if(!$('p_plm').value||!$('p_plmOk').checked) err('PLM review name + attestation checkbox are required before publish (Utah R162-2c-301a).');
+  return issues;
+}
+
+function publish(){
+  const issues=validate();
+  $('issues').innerHTML=issues.map(i=>`<div class="${i.t}">${i.t==='err'?'✕':'⚠'} ${i.m}</div>`).join('');
+  if(issues.some(i=>i.t==='err')) return;
+  const c=cfg;
+  c.meta.version=(c.meta.version||0)+1;
+  c.meta.updatedAt=new Date().toISOString();
+  c.meta.updatedBy=$('p_by').value;
+  c.meta.changeNote=$('p_note').value;
+  c.meta.plmReviewedBy=$('p_plm').value;
+  c.meta.plmReviewedAt=new Date().toISOString();
+  const blob=new Blob([JSON.stringify(c,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='pricing-config.json'; a.click();
+  const li=document.createElement('li');
+  li.textContent=`v${c.meta.version} — ${new Date().toLocaleString()} — ${c.meta.updatedBy} — "${c.meta.changeNote||'no note'}" — PLM: ${c.meta.plmReviewedBy}`;
+  $('log').prepend(li);
+}
+
+$('fileIn').addEventListener('change',ev=>{
+  const f=ev.target.files[0]; if(!f)return;
+  f.text().then(t=>{try{cfg=JSON.parse(t);bind();}catch(e){alert('Not valid JSON: '+e.message);}});
+});
+cfg=structuredClone(DEFAULT_CFG); bind();
+</script>
+</body>
+</html>

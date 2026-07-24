@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://summithomeloans.com/schemas/pricing-config.schema.json",
+  "title": "Community Pricing Config",
+  "description": "Per-community market data that drives every calculator and payment example on the site. Every published version must be archived (Reg N 12 CFR 1014.5 requires 24-month ad records; retain 4 years to match Utah Code 61-2c-302) and carry PLM review (Utah R162-2c-301a(2)(a)(viii)).",
+  "type": "object",
+  "required": ["meta", "community", "rates", "mi", "fees", "incentive", "plans"],
+  "properties": {
+
+    "meta": {
+      "type": "object",
+      "required": ["version", "updatedAt", "updatedBy", "plmReviewedBy", "plmReviewedAt"],
+      "properties": {
+        "version": { "type": "integer", "minimum": 1, "description": "Monotonic version number; increment on every publish." },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "description": "Name of the person who edited this version." },
+        "plmReviewedBy": { "type": "string", "description": "Principal Lending Manager who reviewed this version. REQUIRED before publish." },
+        "plmReviewedAt": { "type": "string", "format": "date-time" },
+        "changeNote": { "type": "string", "description": "One-line description of what changed (audit trail)." }
+      }
+    },
+
+    "community": {
+      "type": "object",
+      "required": ["name", "city", "county", "taxYear", "effectiveTaxRatePct", "insuranceMonthlyEst", "hoaMonthly"],
+      "properties": {
+        "name": { "type": "string" },
+        "city": { "type": "string" },
+        "county": { "type": "string" },
+        "taxDistrict": { "type": "string", "description": "County tax district code, e.g. Weber County district 25xx. Source: county certified tax rates, published annually." },
+        "taxYear": { "type": "integer", "description": "Year of the certified tax rate used." },
+        "effectiveTaxRatePct": { "type": "number", "minimum": 0, "maximum": 3, "description": "Effective annual rate as % of MARKET value, AFTER Utah's 45% primary-residence exemption. Escrow on full improved value (never land-only year-1 bills) to avoid year-2 payment shock." },
+        "insuranceMonthlyEst": { "type": "number", "minimum": 0, "description": "From an actual local agent quote for THIS product type." },
+        "insuranceQuoteSource": { "type": "string", "description": "Agent/carrier and quote date." },
+        "insurancePolicyType": { "type": "string", "enum": ["HO-3", "HO-6"], "description": "HO-6 if the HOA master policy covers structures (walls-in coverage only); HO-3 if not. Confirm with HOA docs — changes the estimate materially." },
+        "hoaMonthly": { "type": "number", "minimum": 0 },
+        "hoaBudgetDate": { "type": "string", "format": "date", "description": "Date of the HOA budget the dues figure came from." },
+        "masterPolicyCoversStructure": { "type": "boolean" }
+      }
+    },
+
+    "rates": {
+      "type": "object",
+      "required": ["asOfDate", "source", "staleAfterDays", "programs"],
+      "properties": {
+        "asOfDate": { "type": "string", "format": "date", "description": "Displayed on every payment example. Refresh 2-3x weekly minimum." },
+        "source": { "type": "string", "description": "Where the rates came from, e.g. 'PPE quote, Loansifter, 780/97 conv, 0 pts'." },
+        "staleAfterDays": { "type": "integer", "minimum": 1, "maximum": 30, "default": 7, "description": "Front-end suppresses rate-based payment examples and shows 'call for current pricing' when asOfDate is older than this." },
+        "programs": {
+          "type": "object",
+          "required": ["CONV", "FHA", "VA"],
+          "additionalProperties": false,
+          "properties": {
+            "CONV": { "$ref": "#/$defs/programRate" },
+            "FHA":  { "$ref": "#/$defs/programRate" },
+            "VA":   { "$ref": "#/$defs/programRate" },
+            "USDA": { "$ref": "#/$defs/programRate" }
+          }
+        }
+      }
+    },
+
+    "mi": {
+      "type": "object",
+      "required": ["conventional", "fha", "va"],
+      "properties": {
+        "conventional": {
+          "type": "object",
+          "required": ["source", "updatedAt", "grid"],
+          "properties": {
+            "source": { "type": "string", "description": "Published MI rate card used, e.g. 'MGIC borrower-paid monthly, standard coverage'. Refresh quarterly. Always label output as estimated — actual PMI is risk-based." },
+            "updatedAt": { "type": "string", "format": "date" },
+            "grid": {
+              "type": "array",
+              "description": "Annual PMI % of loan by FICO floor and LTV ceiling. Front-end picks the row with the highest ficoMin <= borrower FICO, then the column with the lowest ltvMax >= LTV.",
+              "items": {
+                "type": "object",
+                "required": ["ficoMin", "ltv97", "ltv95", "ltv90", "ltv85"],
+                "properties": {
+                  "ficoMin": { "type": "integer" },
+                  "ltv97": { "type": "number", "description": "Annual % for LTV 95.01-97" },
+                  "ltv95": { "type": "number", "description": "Annual % for LTV 90.01-95" },
+                  "ltv90": { "type": "number", "description": "Annual % for LTV 85.01-90" },
+                  "ltv85": { "type": "number", "description": "Annual % for LTV 80.01-85" }
+                }
+              }
+            }
+          }
+        },
+        "fha": {
+          "type": "object",
+          "required": ["upfrontPct", "annualPctLtvLe95", "annualPctLtvGt95"],
+          "properties": {
+            "upfrontPct": { "type": "number", "description": "UFMIP, currently 1.75. Set by HUD; verify annually." },
+            "annualPctLtvLe95": { "type": "number", "description": "Annual MIP, 30yr, LTV <= 95. Currently 0.50." },
+            "annualPctLtvGt95": { "type": "number", "description": "Annual MIP, 30yr, LTV > 95. Currently 0.55." },
+            "lifeOfLoanBelowTenPctDown": { "type": "boolean", "default": true }
+          }
+        },
+        "va": {
+          "type": "object",
+          "required": ["fundingFee"],
+          "properties": {
+            "fundingFee": {
+              "type": "object",
+              "description": "Statutory table; verify annually.",
+              "required": ["firstUseLt5", "firstUse5to10", "firstUseGe10", "subsequentLt5"],
+              "properties": {
+                "firstUseLt5": { "type": "number", "description": "Currently 2.15" },
+                "firstUse5to10": { "type": "number", "description": "Currently 1.50" },
+                "firstUseGe10": { "type": "number", "description": "Currently 1.25" },
+                "subsequentLt5": { "type": "number", "description": "Currently 3.30" }
+              }
+            },
+            "disabilityExempt": { "type": "boolean", "default": true, "description": "Vets with service-connected disability pay no funding fee — wizard should ask." }
+          }
+        },
+        "usda": {
+          "type": "object",
+          "properties": {
+            "upfrontPct": { "type": "number", "description": "Currently 1.00" },
+            "annualPct": { "type": "number", "description": "Currently 0.35" }
+          }
+        }
+      }
+    },
+
+    "fees": {
+      "type": "object",
+      "required": ["prepaidFinanceChargesEst", "closingCostsEst"],
+      "properties": {
+        "prepaidFinanceChargesEst": { "type": "number", "description": "Estimated APR-affecting charges (origination/underwriting-type fees) used by the APR solver. Disclosed as an estimate in the trigger-term block." },
+        "closingCostsEst": { "type": "number", "description": "Total estimated closing costs + prepaids used as the calculator default." }
+      }
+    },
+
+    "incentive": {
+      "type": "object",
+      "required": ["builderMax", "eligibleUses"],
+      "properties": {
+        "builderMax": { "type": "number" },
+        "eligibleUses": { "type": "array", "items": { "type": "string", "enum": ["closingCosts", "permanentBuydown", "temporaryBuydown", "upgrades"] } },
+        "expires": { "type": "string", "format": "date" },
+        "termsUrl": { "type": "string" }
+      }
+    },
+
+    "plans": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "price", "beds", "baths", "sqft", "status"],
+        "properties": {
+          "name": { "type": "string" },
+          "price": { "type": "number" },
+          "beds": { "type": "number" },
+          "baths": { "type": "number" },
+          "sqft": { "type": "integer" },
+          "status": { "type": "string", "enum": ["available", "quickMoveIn", "underContract", "soldOut"] }
+        }
+      }
+    },
+
+    "dpa": {
+      "type": "object",
+      "description": "Assistance-program facts surfaced on the site. Verify each verifiedAt quarterly minimum; sb240 funding monthly during active marketing.",
+      "properties": {
+        "sb240": {
+          "type": "object",
+          "properties": {
+            "maxAmount": { "type": "number" },
+            "priceCap": { "type": "number" },
+            "fundsAvailable": { "type": "boolean" },
+            "verifiedAt": { "type": "string", "format": "date" }
+          }
+        },
+        "uhc": {
+          "type": "object",
+          "properties": {
+            "secondMaxPct": { "type": "number" },
+            "deferredMaxPct": { "type": "number" },
+            "incomeLimit12": { "type": "number", "description": "County income limit, 1-2 person household" },
+            "incomeLimit3plus": { "type": "number" },
+            "verifiedAt": { "type": "string", "format": "date" }
+          }
+        },
+        "chenoa": {
+          "type": "object",
+          "properties": {
+            "pctOptions": { "type": "array", "items": { "type": "number" } },
+            "minFico": { "type": "integer" },
+            "verifiedAt": { "type": "string", "format": "date" }
+          }
+        }
+      }
+    }
+  },
+
+  "$defs": {
+    "programRate": {
+      "type": "object",
+      "required": ["rate", "assumptions"],
+      "properties": {
+        "rate": { "type": "number", "minimum": 1, "maximum": 15, "description": "Example note rate actually available from the PPE at the stated assumptions (Reg Z 1026.24(a): only actually-available terms may be advertised)." },
+        "assumptions": { "type": "string", "description": "e.g. '780 FICO, 97 LTV, 0 points, 30-day lock, owner-occupied'. Shown with the rate." },
+        "points": { "type": "number", "default": 0 },
+        "minDownPct": { "type": "number" }
+      }
+    }
+  }
+}

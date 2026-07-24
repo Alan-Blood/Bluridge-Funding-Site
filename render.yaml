@@ -1,0 +1,25 @@
+# Render Blueprint — deploys the Summit community landing site as a static site.
+# Docs: https://render.com/docs/blueprint-spec
+# The site is pre-built into ./public (pure static HTML/CSS/JS, no build step needed).
+services:
+  - type: web
+    name: summit-community-site
+    runtime: static
+    staticPublishPath: ./public
+    # public/ is committed and ready to serve. If you edit anything under site-src/,
+    # regenerate with:  python3 site-src/build.py  (needs `pip install markdown`)
+    buildCommand: ""
+    pullRequestPreviewsEnabled: true
+    headers:
+      # Keep the internal pricing admin out of search indexes.
+      - path: /ops/*
+        name: X-Robots-Tag
+        value: noindex, nofollow
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+    routes:
+      # Friendly URL for the internal admin tool.
+      - type: rewrite
+        source: /ops
+        destination: /ops/admin-pricing.html

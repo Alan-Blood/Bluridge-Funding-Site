@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<title>Financing Options Calculator — Summit Home Loans</title>
+<style>
+  :root{
+    --navy:#1B3A5C; --navy-2:#254B73; --gold:#1256C4; --gold-dark:#0C43A0;
+    --ink:#1c2733; --ink-2:#4a5a6a; --ink-3:#5d6b78;
+    --surface:#fcfcfb; --card:#ffffff; --line:#e4e7ea; --grid:#eef1f3;
+    --s1:#2F66B3; --s2:#D2603A; --s3:#1F9469; /* validated series colors */
+    --radius:12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--surface);color:var(--ink);line-height:1.45;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 16px 48px}
+  header.brand{background:var(--navy);color:#fff;padding:18px 16px;margin-bottom:20px}
+  header.brand .wrap{padding:0 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .logo{font-weight:800;font-size:19px;letter-spacing:.06em}
+  .logo small{display:block;font-weight:400;font-size:10.5px;letter-spacing:.14em;color:#c8d3de}
+  .brand-right{font-size:12px;color:#c8d3de;text-align:right}
+  .brand-right a{color:#fff}
+  h1{font-size:clamp(21px,3.4vw,28px);color:var(--navy);margin:6px 0 4px}
+  .sub{color:var(--ink-2);font-size:14.5px;max-width:64ch;margin-bottom:18px}
+  .grid{display:grid;grid-template-columns:300px 1fr;gap:20px}
+  @media(max-width:820px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);margin-bottom:12px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:3px}
+  .field input,.field select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px;color:var(--ink);background:#fff}
+  .field input:focus,.field select:focus{outline:2px solid var(--navy-2);outline-offset:1px;border-color:var(--navy-2)}
+  .hint{font-size:11px;color:var(--ink-3);margin-top:2px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .scenarios{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+  @media(max-width:820px){.scenarios{grid-template-columns:1fr}}
+  .sc{border-top:4px solid;border-radius:var(--radius);background:var(--card);border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px}
+  .sc.a{border-top-color:var(--s1)} .sc.b{border-top-color:var(--s2)} .sc.c{border-top-color:var(--s3)}
+  .sc h3{font-size:15px;color:var(--navy);margin-bottom:2px}
+  .sc .tag{font-size:11.5px;color:var(--ink-3);margin-bottom:10px;display:block}
+  .pay{font-size:27px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+  .pay small{font-size:12px;font-weight:500;color:var(--ink-3)}
+  .steps{font-size:12.5px;color:var(--ink-2);margin:4px 0 8px}
+  .kv{display:flex;justify-content:space-between;font-size:12.8px;padding:4px 0;border-top:1px dashed var(--grid)}
+  .kv b{font-weight:650}
+  .kv .lbl{color:var(--ink-2)}
+  .warn{background:#FCF4E4;border:1px solid #ecd9ac;border-radius:8px;font-size:12px;color:#6b5310;padding:8px 10px;margin-top:10px;display:none}
+  .chart-card{margin-bottom:20px}
+  .chart-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+  .chart-head h2{font-size:15px;color:var(--navy);text-transform:none;letter-spacing:0}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .toggle{font-size:12.5px;color:var(--navy-2);background:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+  .toggle:hover{background:var(--grid)}
+  #chartWrap{position:relative}
+  #tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px rgba(20,40,60,.12);padding:8px 11px;font-size:12px;display:none;z-index:5;min-width:170px}
+  #tip .t{font-weight:700;color:var(--ink);margin-bottom:3px}
+  #tip .r{display:flex;justify-content:space-between;gap:12px;padding:1px 0}
+  table.datatable{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+  table.datatable th{text-align:right;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);padding:7px 8px;border-bottom:2px solid var(--line)}
+  table.datatable th:first-child,table.datatable td:first-child{text-align:left}
+  table.datatable td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--grid);font-variant-numeric:tabular-nums}
+  .schedule h2{font-size:15px;color:var(--navy);text-transform:none;letter-spacing:0;margin-bottom:2px}
+  .schedule .note{font-size:12px;color:var(--ink-3);margin-bottom:8px}
+  .disclose{margin-top:22px;font-size:12px;color:var(--ink-2);border-top:2px solid var(--line);padding-top:16px}
+  .disclose h4{font-size:12.5px;color:var(--ink);margin:10px 0 4px}
+  .disclose p{margin-bottom:7px;max-width:100ch}
+  .eho{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--ink-3);font-size:11.5px}
+  .cta{background:var(--gold);color:#fff;border:none;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;width:100%;margin-top:6px}
+  .cta:hover{background:var(--gold-dark)}
+  .footnote-ref{color:var(--ink-3)}
+  .cta:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--navy-2);outline-offset:2px}
+
+  :root{--display:'Rajdhani',system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+  .logo{display:flex;align-items:center;gap:11px}
+  .logo .logomark{width:30px;height:auto;flex:none;color:#fff}
+  .logo .wm{font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:.16em;line-height:.82;text-transform:uppercase;color:#fff}
+  .logo .wm small{display:block;font-weight:500;font-size:7.5px;letter-spacing:.3em;color:#c8d3de;margin-top:3px}
+  .logo .lo-nmls{align-self:center;font-size:9px;letter-spacing:.05em;color:#9fb0c0}
+  @media(max-width:560px){.logo .lo-nmls{display:none}}
+  h1,.sec{font-family:var(--display);letter-spacing:.01em}
+</style>
+</head>
+<body>
+<header class="brand">
+  <div class="wrap">
+    <div class="logo">
+      <svg class="logomark" viewBox="0 0 280 132" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M14 118 L74 54 L104 86 L140 40 L176 86 L206 50 L266 118"/>
+          <path d="M103 85 L140 49 L177 85" stroke-width="9"/>
+          <path d="M103 85 L94 94 M177 85 L186 94"/>
+        </g>
+        <g fill="none" stroke="currentColor">
+          <rect x="128" y="88" width="24" height="24" rx="1.5" stroke-width="6"/>
+          <path d="M140 88 V112 M128 100 H152" stroke-width="4"/>
+        </g>
+      </svg>
+      <span class="wm">SUMMIT<small>HOME&nbsp;LOANS</small></span>
+      <span class="lo-nmls">NMLS&nbsp;#1790749</span>
+    </div>
+    <div class="brand-right"><a href="index.html" style="color:#c8d3de;font-size:11.5px;display:block;margin-bottom:2px">&larr; Back to the community</a>Call or text Dillan Lewis, NMLS #1337516<br><a href="tel:8016785347">801-678-5347</a></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <h1>Compare Your Financing Options</h1>
+  <p class="sub">See how the builder incentive of up to $15,000<sup class="footnote-ref">1</sup> could work three different ways: keeping your costs low at closing, permanently lowering your rate, or temporarily lowering your payments for the first two years. Enter your own numbers — results are estimates for illustration only.<sup class="footnote-ref">2</sup></p>
+
+  <div class="grid">
+    <div class="card" id="inputs">
+      <h2>Your Numbers</h2>
+      <div class="field"><label for="price">Purchase price</label><input id="price" type="number" value="389000" step="1000" min="50000"></div>
+      <div class="row2">
+        <div class="field"><label for="downPct">Down payment %</label><input id="downPct" type="number" value="3" step="0.5" min="0" max="80"></div>
+        <div class="field"><label for="loanType">Loan type</label>
+          <select id="loanType">
+            <option value="FHA">FHA</option>
+            <option value="CONV" selected>Conventional</option>
+            <option value="VA">VA</option>
+            <option value="USDA">USDA</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label for="rate">Interest rate (%) — 30-yr fixed</label><input id="rate" type="number" value="6.5" step="0.125" min="1" max="12">
+        <div class="hint">Example rate you enter — not a rate offered by Summit Home Loans. Ask us for a current quote with APR.</div></div>
+      <div class="field"><label for="incentive">Builder incentive ($)</label><input id="incentive" type="number" value="15000" step="500" min="0">
+        <div class="hint">Available only when financing through Summit Home Loans.<sup>1</sup></div></div>
+      <div class="field"><label for="closing">Estimated closing costs &amp; prepaids ($)</label><input id="closing" type="number" value="9500" step="250" min="0"></div>
+      <div class="row2">
+        <div class="field"><label for="taxRate">Property tax (%/yr)</label><input id="taxRate" type="number" value="0.60" step="0.01" min="0"></div>
+        <div class="field"><label for="ins">Insurance ($/mo)</label><input id="ins" type="number" value="85" step="5" min="0"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="hoa">HOA dues ($/mo)</label><input id="hoa" type="number" value="150" step="5" min="0"></div>
+        <div class="field"><label for="ptsPer">Points per 0.25% rate cut</label><input id="ptsPer" type="number" value="1.0" step="0.05" min="0.2" max="3">
+        </div>
+      </div>
+      <div class="field"><label for="bdType">Temporary buydown type</label>
+        <select id="bdType">
+          <option value="2/1" selected>2/1 (−2% yr 1, −1% yr 2)</option>
+          <option value="1/1">1/1 (−1% yrs 1–2)</option>
+          <option value="1/0">1/0 (−1% yr 1 only)</option>
+        </select>
+      </div>
+      <div class="hint" style="margin-bottom:10px">"Points per 0.25%" is the assumed market cost of a permanent buydown; actual pricing varies daily and by loan program.</div>
+      <button class="cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Get my real numbers →</button>
+    </div>
+
+    <div>
+      <div class="scenarios">
+        <div class="sc a">
+          <h3>Option 1 · No Buydown</h3>
+          <span class="tag">Incentive lowers your cash to close (or funds upgrades)</span>
+          <div class="pay" id="payA">—<small> /mo</small></div>
+          <div class="steps" id="stepsA">&nbsp;</div>
+          <div class="kv"><span class="lbl">Est. cash to close</span><b id="ctcA">—</b></div>
+          <div class="kv"><span class="lbl">→ closing costs</span><b id="allocA1">—</b></div>
+          <div class="kv"><span class="lbl">→ upgrades</span><b id="allocA2">—</b></div>
+          <div class="kv"><span class="lbl">5-yr total (incl. close)</span><b id="fiveA">—</b></div>
+        </div>
+        <div class="sc b">
+          <h3>Option 2 · Permanent Buydown</h3>
+          <span class="tag">Incentive buys your rate down for the life of the loan</span>
+          <div class="pay" id="payB">—<small> /mo</small></div>
+          <div class="steps" id="stepsB">&nbsp;</div>
+          <div class="kv"><span class="lbl">Est. cash to close</span><b id="ctcB">—</b></div>
+          <div class="kv"><span class="lbl">→ rate buydown</span><b id="allocB1">—</b></div>
+          <div class="kv"><span class="lbl">→ closing costs</span><b id="allocB2">—</b></div>
+          <div class="kv"><span class="lbl">5-yr total (incl. close)</span><b id="fiveB">—</b></div>
+        </div>
+        <div class="sc c">
+          <h3 id="titleC">Option 3 · 2/1 Temporary Buydown</h3>
+          <span class="tag" id="tagC">Lower payments in years 1–2, then the note rate</span>
+          <div class="pay" id="payC">—<small> /mo yr 1</small></div>
+          <div class="steps" id="stepsC">&nbsp;</div>
+          <div class="kv"><span class="lbl">Est. cash to close</span><b id="ctcC">—</b></div>
+          <div class="kv"><span class="lbl">→ buydown fund</span><b id="allocC1">—</b></div>
+          <div class="kv"><span class="lbl">→ closing costs</span><b id="allocC2">—</b></div>
+          <div class="kv"><span class="lbl">5-yr total (incl. close)</span><b id="fiveC">—</b></div>
+          <div class="warn" id="warnC"></div>
+        </div>
+      </div>
+      <div class="warn" id="warnIPC" style="margin:-8px 0 16px"></div>
+
+      <div class="card chart-card">
+        <div class="chart-head">
+          <h2 id="chartTitle">Cumulative amount paid over 10 years (incl. est. cash at closing)</h2>
+          <button class="toggle" id="tblToggle">View as table</button>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--s1)"></i>No buydown</span>
+          <span><i class="dot" style="background:var(--s2)"></i>Permanent buydown</span>
+          <span><i class="dot" style="background:var(--s3)"></i>2/1 temporary</span>
+        </div>
+        <div id="chartWrap">
+          <svg id="chart" width="100%" height="300" role="img" aria-label="Line chart comparing cumulative amounts paid under the three financing options over ten years. A data table alternative is available via the View as table button."></svg>
+          <div id="tip"></div>
+        </div>
+        <div id="tableView" style="display:none"></div>
+        <div class="hint" id="crossNote"></div>
+      </div>
+
+      <div class="card schedule">
+        <h2>Full payment terms — every year of the 30-year loan<sup class="footnote-ref">3</sup></h2>
+        <div class="note">Each option's interest rate and estimated monthly payment for the full loan term. The 2/1 temporary buydown applies only to years 1 and 2; the note rate applies to years 3–30.</div>
+        <div id="fullTerms"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="contact" style="margin-top:20px">
+    <h2 style="text-align:center;margin-bottom:6px">These are estimates — your real numbers take five minutes.</h2>
+    <p class="sub" style="margin:0 auto 14px;text-align:center;max-width:56ch">Send yourself this scenario and Dillan will follow up with your actual numbers — including any down payment assistance you may qualify for. Same-day answer.</p>
+    <form id="leadForm" style="max-width:420px;margin:0 auto" novalidate>
+      <div class="field"><label for="leadName">First name</label><input id="leadName" type="text" autocomplete="given-name" required></div>
+      <div class="field"><label for="leadPhone">Mobile number</label><input id="leadPhone" type="tel" autocomplete="tel" inputmode="tel" required></div>
+      <div class="field"><label for="leadEmail">Email (optional)</label><input id="leadEmail" type="email" autocomplete="email"></div>
+      <!-- Production: include hidden fields for utm_source/medium/campaign/content + gclid, and POST to CRM webhook -->
+      <button class="cta" type="submit">Text me my scenario</button>
+      <p class="hint" style="margin-top:8px">By submitting, you agree that Summit Home Loans may call or text you at the number provided about your inquiry, including by automated means. Consent is not a condition of purchase. Msg &amp; data rates may apply; reply STOP to opt out, HELP for help. See our <a href="https://summithomeloans.com/privacy-policy/" rel="noopener">Privacy Policy</a>.</p>
+      <div id="leadDone" class="warn" style="display:none;background:#eef4ee;border-color:#cfe0cf;color:#2e4a2e"></div>
+    </form>
+    <p style="text-align:center;margin-top:12px;font-size:13.5px">Prefer to talk now? <a href="tel:8016785347" style="color:var(--navy-2);font-weight:700">Call or text 801-678-5347</a></p>
+  </div>
+
+  <div class="disclose">
+    <h4>Assumptions, footnotes &amp; disclosures</h4>
+    <p><sup>1</sup> Builder incentive of up to $15,000 is offered by the builder, available only when the buyer finances the purchase through Summit Home Loans, and may be applied toward closing costs, prepaid items, permanent or temporary interest-rate buydowns, or premium upgrades, subject to the loan program's limits on interested-party contributions. <b>You are free to obtain financing from any lender you choose; the builder incentive will not apply to outside financing.</b> Incentive availability and amount are set by the builder, apply to select homes, and may change or end without notice.</p>
+    <p><sup>2</sup> All results are <b>estimates for illustration only</b>, based solely on the numbers you enter, and are <b>not an offer or extension of credit, a rate quote, a prequalification, an approval, or a commitment to lend</b>. Rates you enter may not be available to you. Interest rates change daily; your actual rate, payment, and costs will depend on your credit, income, loan program, and market pricing at the time you lock. If a specific rate is advertised elsewhere on this site, that advertisement will state the annual percentage rate (APR). Not all applicants will qualify.</p>
+    <p><sup>3</sup> Estimated monthly payments include principal, interest, estimated property taxes (at the rate entered), estimated homeowners insurance, estimated HOA dues, and estimated mortgage insurance where applicable (FHA annual MIP estimated at 0.55%; conventional PMI estimated at 0.50% with less than 20% down; USDA annual fee 0.35%). FHA upfront MIP (1.75%), VA funding fee (est. 2.15%, first use), and USDA guarantee fee (1.00%) are assumed financed into the loan amount. Actual taxes are set by the county, insurance by your insurer, dues by the HOA, and mortgage insurance by the loan program — each may differ from these estimates and may change over time. Permanent buydown pricing ("points") varies daily and by program; the assumption used here is editable above and is not a quote. A temporary buydown lowers the payment only for the stated period; the payments shown for years 3–30 reflect the full note rate.</p>
+    <p>Down payment assistance programs referenced on this site are offered by government agencies and independent providers, not by Summit Home Loans; program funds are limited, eligibility requirements apply, and assistance is not guaranteed. Summit Home Loans is not affiliated with, endorsed by, or acting on behalf of any government agency.</p>
+    <p>Summit Home Loans, LLC · NMLS #1790749 · Licensed in Utah · <a href="https://www.nmlsconsumeraccess.org" rel="noopener">www.nmlsconsumeraccess.org</a>. This is not an offer to extend credit in any other state. Dillan Lewis, NMLS #1337516.</p>
+    <div class="eho">🏠 Equal Housing Opportunity</div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const fmt$ = n => n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+const fmt$2 = n => n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+const pct = n => n.toFixed(3).replace(/\.?0+$/,'') + '%';
+
+function pAndI(loan, annualRate, months=360){
+  if(annualRate<=0) return loan/months;
+  const r = annualRate/100/12;
+  return loan * r / (1 - Math.pow(1+r,-months));
+}
+
+// Interested-party contribution caps (seller/builder credits toward costs & buydowns)
+function ipcCap(loanType, price, downPct){
+  if(loanType==='FHA') return 0.06*price;
+  if(loanType==='VA') return 0.04*price;
+  if(loanType==='USDA') return 0.06*price;
+  // Conventional
+  if(downPct<10) return 0.03*price;
+  if(downPct<25) return 0.06*price;
+  return 0.09*price;
+}
+function upfrontFeePct(t){ return t==='FHA'?1.75 : t==='VA'?2.15 : t==='USDA'?1.0 : 0; }
+function miMonthly(t, baseLoan, downPct){
+  if(t==='FHA') return baseLoan*0.0055/12;
+  if(t==='CONV') return downPct<20 ? baseLoan*0.0050/12 : 0;
+  if(t==='USDA') return baseLoan*0.0035/12;
+  return 0; // VA
+}
+
+let state = null;
+
+function compute(){
+  const price=+$('price').value||0, downPct=+$('downPct').value||0, rate=+$('rate').value||0;
+  const loanType=$('loanType').value, incentive=+$('incentive').value||0, closing=+$('closing').value||0;
+  const taxRate=+$('taxRate').value||0, ins=+$('ins').value||0, hoa=+$('hoa').value||0, ptsPer=+$('ptsPer').value||1;
+
+  const down = price*downPct/100;
+  const baseLoan = price-down;
+  const loan = baseLoan*(1+upfrontFeePct(loanType)/100); // financed upfront fee
+  const tax = price*taxRate/100/12;
+  const mi = miMonthly(loanType, baseLoan, downPct);
+  const fixedMo = tax+ins+hoa+mi;
+  const cap = ipcCap(loanType, price, downPct);
+  const usable = Math.min(incentive, cap);
+  const capped = incentive>cap;
+
+  // A: no buydown — incentive to closing costs first, remainder to upgrades
+  const aClose = Math.min(usable, closing);
+  const A = { pi:pAndI(loan,rate), toClosing:aClose, toUpgrades:incentive-aClose,
+              ctc: down+closing-aClose, rate };
+  A.pay = A.pi+fixedMo;
+
+  // B: permanent buydown — usable incentive buys points (0.125% steps, max 2%)
+  const onePoint = loan*0.01;
+  let reduction = Math.floor((usable/onePoint)/ptsPer*0.25/0.125)*0.125;
+  reduction = Math.min(reduction, 2.0, rate-0.125);
+  const spentB = reduction/0.25*ptsPer*onePoint;
+  const bLeft = usable-spentB;
+  const bClose = Math.min(bLeft, closing);
+  const B = { rate: rate-reduction, reduction, spent:spentB, toClosing:bClose,
+              toUpgrades:incentive-spentB-bClose, ctc: down+closing-bClose };
+  B.pi = pAndI(loan,B.rate); B.pay = B.pi+fixedMo;
+
+  // C: temporary buydown (2/1, 1/1, or 1/0)
+  const bdType=$('bdType').value;
+  const offsets = bdType==='2/1'?[2,1] : bdType==='1/1'?[1,1] : [1,0];
+  const piNote=pAndI(loan,rate);
+  const piY1=pAndI(loan,Math.max(rate-offsets[0],0.125));
+  const piY2=offsets[1]>0?pAndI(loan,Math.max(rate-offsets[1],0.125)):piNote;
+  const bdCost = 12*(piNote-piY1)+12*(piNote-piY2);
+  const cFund = Math.min(bdCost, usable);
+  const shortfall = bdCost-cFund;
+  const cLeft = usable-cFund;
+  const cClose = Math.min(cLeft, closing);
+  const C = { bdType, y1:Math.max(rate-offsets[0],0.125), y2:offsets[1]>0?Math.max(rate-offsets[1],0.125):rate, rate,
+              piY1, piY2, piNote, cost:bdCost, shortfall, toClosing:cClose,
+              toUpgrades:Math.max(incentive-cFund-cClose,0), ctc: down+closing-cClose };
+  C.payY1=piY1+fixedMo; C.payY2=piY2+fixedMo; C.pay=piNote+fixedMo;
+
+  state = {price,down,downPct,loan,rate,fixedMo,cap,usable,capped,incentive,closing,A,B,C,loanType};
+  render();
+}
+
+function cum(months, scenario){
+  // Includes estimated cash paid at closing, so options with different
+  // closing-cost treatment compare on equal footing.
+  const {A,B,C,fixedMo} = state;
+  if(scenario==='A') return A.ctc + months*(A.pay);
+  if(scenario==='B') return B.ctc + months*(B.pay);
+  let t=C.ctc;
+  for(let m=1;m<=months;m++){
+    t += (m<=12?C.piY1:m<=24?C.piY2:C.piNote)+fixedMo;
+  }
+  return t;
+}
+
+function render(){
+  const {A,B,C,capped,cap,incentive} = state;
+  $('payA').innerHTML = fmt$(A.pay)+'<small> /mo</small>';
+  $('stepsA').textContent = `${pct(A.rate)} note rate, all 30 years`;
+  $('ctcA').textContent = fmt$(A.ctc);
+  $('allocA1').textContent = fmt$(A.toClosing);
+  $('allocA2').textContent = fmt$(A.toUpgrades);
+  $('fiveA').textContent = fmt$(cum(60,'A'));
+
+  $('payB').innerHTML = fmt$(B.pay)+'<small> /mo</small>';
+  $('stepsB').textContent = B.reduction>0 ? `${pct(B.rate)} for all 30 years (bought down from ${pct(state.rate)})` : 'Incentive too small to buy the rate down at these assumptions';
+  $('ctcB').textContent = fmt$(B.ctc);
+  $('allocB1').textContent = fmt$(B.spent);
+  $('allocB2').textContent = fmt$(B.toClosing);
+  $('fiveB').textContent = fmt$(cum(60,'B'));
+
+  $('titleC').textContent = `Option 3 · ${C.bdType} Temporary Buydown`;
+  $('tagC').textContent = C.bdType==='1/0' ? 'A lower payment in year 1, then the note rate' : 'Lower payments in years 1–2, then the note rate';
+  $('payC').innerHTML = fmt$(C.payY1)+'<small> /mo yr 1</small>';
+  $('stepsC').innerHTML = `Yr 1: ${pct(C.y1)} · ${fmt$(C.payY1)}/mo<br>Yr 2: ${pct(C.y2)} · ${fmt$(C.payY2)}/mo<br>Yrs 3–30: ${pct(C.rate)} · ${fmt$(C.pay)}/mo`;
+  $('ctcC').textContent = fmt$(C.ctc);
+  $('allocC1').textContent = fmt$(Math.min(C.cost,state.usable));
+  $('allocC2').textContent = fmt$(C.toClosing);
+  $('fiveC').textContent = fmt$(cum(60,'C'));
+  const wc=$('warnC');
+  if(C.shortfall>1){ wc.style.display='block'; wc.textContent=`The incentive doesn't fully fund a ${C.bdType} buydown at these numbers — about ${fmt$(C.shortfall)} more in credits would be needed.`; }
+  else wc.style.display='none';
+
+  const wi=$('warnIPC');
+  if(capped){ wi.style.display='block'; wi.textContent=`Note: ${state.loanType==='CONV'?'Conventional':state.loanType} loans limit builder credits toward closing costs and buydowns to about ${fmt$(cap)} at this price and down payment. The portion above the limit (${fmt$(incentive-cap)}) is shown as available for upgrades instead.`; }
+  else wi.style.display='none';
+
+  drawChart(); drawFullTerms(); drawTable(); crossovers();
+}
+
+function crossovers(){
+  // find month where B cumulative < C cumulative (permanent beats temporary)
+  let xBC=null, xBA=null;
+  for(let m=1;m<=360;m++){
+    if(xBC===null && cum(m,'B')<cum(m,'C')) xBC=m;
+    if(xBA===null && cum(m,'B')<cum(m,'A')) xBA=m;
+    if(xBC&&xBA) break;
+  }
+  const parts=[];
+  if(state.B.reduction>0){
+    if(xBC) parts.push(`the permanent buydown's total paid drops below the 2/1's at ~month ${xBC}`);
+    if(xBA) parts.push(`below "no buydown" at ~month ${xBA}`);
+  }
+  $('crossNote').textContent = parts.length? `At these assumptions, ${parts.join(' and ')}. Estimates only — excludes opportunity cost of cash and any resale/refinance.` : '';
+}
+
+/* ---------- chart ---------- */
+const S = getComputedStyle(document.documentElement);
+const COLORS={A:S.getPropertyValue('--s1').trim(),B:S.getPropertyValue('--s2').trim(),C:S.getPropertyValue('--s3').trim()};
+const NAMES={A:'No buydown',B:'Permanent',C:'2/1 temporary'};
+
+function drawChart(){
+  const svg=$('chart'); const W=svg.clientWidth||760, H=300;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML='';
+  const padL=64,padR=90,padT=14,padB=30;
+  const months=120;
+  const data={};
+  ['A','B','C'].forEach(k=>{ data[k]=[]; for(let m=0;m<=months;m+=3) data[k].push([m, m===0?0:cum(m,k)]); });
+  const maxY=Math.max(...['A','B','C'].map(k=>data[k][data[k].length-1][1]));
+  const x=m=>padL+(m/months)*(W-padL-padR);
+  const y=v=>H-padB-(v/maxY)*(H-padT-padB);
+  const NS='http://www.w3.org/2000/svg';
+  const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
+  // grid + y axis
+  for(let i=0;i<=4;i++){
+    const v=maxY*i/4;
+    svg.appendChild(el('line',{x1:padL,x2:W-padR,y1:y(v),y2:y(v),stroke:'#eef1f3','stroke-width':1}));
+    const t=el('text',{x:padL-8,y:y(v)+4,'text-anchor':'end','font-size':11,fill:'#7b8894'});
+    t.textContent='$'+Math.round(v/1000)+'k'; svg.appendChild(t);
+  }
+  // x axis labels (years)
+  for(let yr=0;yr<=10;yr+=2){
+    const t=el('text',{x:x(yr*12),y:H-8,'text-anchor':'middle','font-size':11,fill:'#7b8894'});
+    t.textContent=yr===0?'0':'Yr '+yr; svg.appendChild(t);
+  }
+  // lines
+  ['A','B','C'].forEach(k=>{
+    const d=data[k].map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join('');
+    svg.appendChild(el('path',{d,fill:'none',stroke:COLORS[k],'stroke-width':2,'stroke-linecap':'round'}));
+  });
+  // end labels with collision avoidance (>=14px separation)
+  const labels=['A','B','C'].map(k=>{
+    const last=data[k][data[k].length-1];
+    return {k, xe:x(last[0]), ye:y(last[1])};
+  }).sort((a,b)=>a.ye-b.ye);
+  for(let i=1;i<labels.length;i++){
+    if(labels[i].ye-labels[i-1].ye<14) labels[i].ye=labels[i-1].ye+14;
+  }
+  labels.forEach(({k,xe,ye})=>{
+    const t=el('text',{x:xe+6,y:ye+4,'font-size':11.5,'font-weight':600,fill:'#4a5a6a'});
+    t.textContent=NAMES[k]; svg.appendChild(t);
+  });
+  // hover layer
+  const hover=el('rect',{x:padL,y:padT,width:W-padL-padR,height:H-padT-padB,fill:'transparent'});
+  const vline=el('line',{y1:padT,y2:H-padB,stroke:'#c6ccd2','stroke-width':1,'stroke-dasharray':'3 3',visibility:'hidden'});
+  svg.appendChild(vline); svg.appendChild(hover);
+  const tip=$('tip');
+  hover.addEventListener('mousemove',ev=>{
+    const r=svg.getBoundingClientRect();
+    const mx=(ev.clientX-r.left)*(W/r.width);
+    let m=Math.round((mx-padL)/(W-padL-padR)*months/3)*3; m=Math.max(0,Math.min(months,m));
+    vline.setAttribute('x1',x(m)); vline.setAttribute('x2',x(m)); vline.setAttribute('visibility','visible');
+    tip.style.display='block';
+    const wrapR=$('chartWrap').getBoundingClientRect();
+    let left=ev.clientX-wrapR.left+14; if(left>wrapR.width-190)left=ev.clientX-wrapR.left-190;
+    tip.style.left=left+'px'; tip.style.top=Math.max(0,ev.clientY-wrapR.top-60)+'px';
+    tip.innerHTML=`<div class="t">${m===0?'Start':'Month '+m+' (yr '+Math.ceil(m/12)+')'}</div>`+
+      ['A','B','C'].map(k=>`<div class="r"><span style="color:${COLORS[k]}">●</span><span style="flex:1;padding:0 6px;color:#4a5a6a">${NAMES[k]}</span><b>${fmt$(m===0?0:cum(m,k))}</b></div>`).join('');
+  });
+  hover.addEventListener('mouseleave',()=>{tip.style.display='none';vline.setAttribute('visibility','hidden');});
+}
+
+function drawTable(){
+  let h='<table class="datatable"><thead><tr><th>Point in time</th><th>No buydown</th><th>Permanent</th><th>2/1 temporary</th></tr></thead><tbody>';
+  [12,24,36,60,84,120].forEach(m=>{
+    h+=`<tr><td>End of year ${m/12}</td><td>${fmt$(cum(m,'A'))}</td><td>${fmt$(cum(m,'B'))}</td><td>${fmt$(cum(m,'C'))}</td></tr>`;
+  });
+  h+='</tbody></table>';
+  $('tableView').innerHTML=h;
+}
+
+function drawFullTerms(){
+  const {A,B,C}=state;
+  let h='<table class="datatable"><thead><tr><th>Years</th><th>Option 1 rate / payment</th><th>Option 2 rate / payment</th><th>Option 3 rate / payment</th></tr></thead><tbody>';
+  h+=`<tr><td>Year 1</td><td>${pct(A.rate)} · ${fmt$(A.pay)}</td><td>${pct(B.rate)} · ${fmt$(B.pay)}</td><td>${pct(C.y1)} · ${fmt$(C.payY1)}</td></tr>`;
+  h+=`<tr><td>Year 2</td><td>${pct(A.rate)} · ${fmt$(A.pay)}</td><td>${pct(B.rate)} · ${fmt$(B.pay)}</td><td>${pct(C.y2)} · ${fmt$(C.payY2)}</td></tr>`;
+  h+=`<tr><td>Years 3–30</td><td>${pct(A.rate)} · ${fmt$(A.pay)}</td><td>${pct(B.rate)} · ${fmt$(B.pay)}</td><td>${pct(C.rate)} · ${fmt$(C.pay)}</td></tr>`;
+  h+='</tbody></table>';
+  $('fullTerms').innerHTML=h;
+}
+
+$('tblToggle').addEventListener('click',()=>{
+  const t=$('tableView'), c=$('chartWrap'), showing=t.style.display!=='none';
+  t.style.display=showing?'none':'block'; c.style.display=showing?'block':'none';
+  $('tblToggle').textContent=showing?'View as table':'View as chart';
+});
+document.querySelectorAll('#inputs input,#inputs select').forEach(i=>i.addEventListener('input',compute));
+window.addEventListener('resize',()=>state&&drawChart());
+
+$('leadForm').addEventListener('submit',ev=>{
+  ev.preventDefault();
+  const name=$('leadName').value.trim(), phone=$('leadPhone').value.trim();
+  const done=$('leadDone');
+  if(!name||!phone){ done.style.display='block'; done.style.background='#FCF4E4'; done.style.borderColor='#ecd9ac'; done.style.color='#6b5310'; done.textContent='Please enter your first name and mobile number.'; return; }
+  // Prototype: payload logged only. Production: POST to CRM webhook with UTM fields;
+  // fire GA4 'generate_lead' event; scenario snapshot gives the LO full context.
+  const payload={name,phone,email:$('leadEmail').value.trim(),
+    scenario:{price:+$('price').value,downPct:+$('downPct').value,loanType:$('loanType').value,
+      rate:+$('rate').value,incentive:+$('incentive').value,bdType:$('bdType').value,
+      payA:Math.round(state.A.pay),payB:Math.round(state.B.pay),payC_y1:Math.round(state.C.payY1)}};
+  console.log('LEAD',JSON.stringify(payload));
+  done.style.display='block'; done.style.background='#eef4ee'; done.style.borderColor='#cfe0cf'; done.style.color='#2e4a2e';
+  done.textContent=`Thanks, ${name}! Your scenario is on its way — Dillan will text you shortly at ${phone}.`;
+  ev.target.querySelector('button').disabled=true;
+});
+compute();
+
+/* Sync defaults from pricing-config.json (single source of truth). Falls back to
+   the HTML defaults when the file isn't served (prototype mode). */
+fetch('pricing-config.json').then(r=>r.ok?r.json():null).then(c=>{if(!c)return;try{
+  const set=(id,v)=>{const e=document.getElementById(id);if(e&&v!=null)e.value=v;};
+  set('price',c.plans[0].price); set('rate',c.rates.programs.CONV.rate);
+  set('taxRate',c.community.effectiveTaxRatePct); set('ins',c.community.insuranceMonthlyEst);
+  set('hoa',c.community.hoaMonthly); set('closing',c.fees.closingCostsEst);
+  const inc=document.getElementById('incentive');
+  if(inc&&+inc.value>c.incentive.builderMax)inc.value=c.incentive.builderMax;
+  compute();
+}catch(e){}}).catch(()=>{});
+</script>
+</body>
+</html>

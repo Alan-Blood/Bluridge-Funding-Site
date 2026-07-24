@@ -1,0 +1,72 @@
+{
+  "meta": {
+    "version": 1,
+    "updatedAt": "2026-07-23T10:00:00-06:00",
+    "updatedBy": "Alan",
+    "plmReviewedBy": "Dillan Lewis",
+    "plmReviewedAt": "2026-07-23T10:30:00-06:00",
+    "changeNote": "Initial config for [Community Name]"
+  },
+  "community": {
+    "name": "[Community Name]",
+    "city": "[City]",
+    "county": "Weber",
+    "taxDistrict": "[district code]",
+    "taxYear": 2026,
+    "effectiveTaxRatePct": 0.60,
+    "insuranceMonthlyEst": 85,
+    "insuranceQuoteSource": "[Local agent quote, July 2026]",
+    "insurancePolicyType": "HO-3",
+    "hoaMonthly": 150,
+    "hoaBudgetDate": "2026-01-01",
+    "masterPolicyCoversStructure": false
+  },
+  "rates": {
+    "asOfDate": "2026-07-23",
+    "source": "[PPE quote — replace with actual: Loansifter/Lender Price, 0 pts, 30-day lock]",
+    "staleAfterDays": 7,
+    "programs": {
+      "CONV": { "rate": 6.5, "assumptions": "780 FICO, 97% LTV, 0 points, 30-day lock, owner-occupied", "points": 0, "minDownPct": 3 },
+      "FHA":  { "rate": 6.25, "assumptions": "680 FICO, 96.5% LTV, 0 points, 30-day lock, owner-occupied", "points": 0, "minDownPct": 3.5 },
+      "VA":   { "rate": 6.125, "assumptions": "700 FICO, 100% LTV, 0 points, 30-day lock, owner-occupied", "points": 0, "minDownPct": 0 }
+    }
+  },
+  "mi": {
+    "conventional": {
+      "source": "[MI partner published rate card — borrower-paid monthly, standard coverage; estimates only]",
+      "updatedAt": "2026-07-01",
+      "grid": [
+        { "ficoMin": 760, "ltv97": 0.45, "ltv95": 0.38, "ltv90": 0.30, "ltv85": 0.21 },
+        { "ficoMin": 740, "ltv97": 0.55, "ltv95": 0.48, "ltv90": 0.36, "ltv85": 0.25 },
+        { "ficoMin": 720, "ltv97": 0.70, "ltv95": 0.60, "ltv90": 0.44, "ltv85": 0.29 },
+        { "ficoMin": 700, "ltv97": 0.87, "ltv95": 0.75, "ltv90": 0.55, "ltv85": 0.35 },
+        { "ficoMin": 680, "ltv97": 1.05, "ltv95": 0.90, "ltv90": 0.66, "ltv85": 0.41 },
+        { "ficoMin": 660, "ltv97": 1.20, "ltv95": 1.05, "ltv90": 0.78, "ltv85": 0.48 },
+        { "ficoMin": 620, "ltv97": 1.40, "ltv95": 1.25, "ltv90": 0.92, "ltv85": 0.58 }
+      ]
+    },
+    "fha": { "upfrontPct": 1.75, "annualPctLtvLe95": 0.50, "annualPctLtvGt95": 0.55, "lifeOfLoanBelowTenPctDown": true },
+    "va": {
+      "fundingFee": { "firstUseLt5": 2.15, "firstUse5to10": 1.50, "firstUseGe10": 1.25, "subsequentLt5": 3.30 },
+      "disabilityExempt": true
+    },
+    "usda": { "upfrontPct": 1.00, "annualPct": 0.35 }
+  },
+  "fees": { "prepaidFinanceChargesEst": 2500, "closingCostsEst": 9500 },
+  "incentive": {
+    "builderMax": 15000,
+    "eligibleUses": ["closingCosts", "permanentBuydown", "temporaryBuydown", "upgrades"],
+    "expires": "2026-12-31",
+    "termsUrl": "#terms"
+  },
+  "plans": [
+    { "name": "The Aspen", "price": 389000, "beds": 3, "baths": 2.5, "sqft": 1450, "status": "available" },
+    { "name": "The Birch", "price": 409000, "beds": 3, "baths": 2.5, "sqft": 1680, "status": "quickMoveIn" },
+    { "name": "The Cedar", "price": 419000, "beds": 4, "baths": 3, "sqft": 1950, "status": "underContract" }
+  ],
+  "dpa": {
+    "sb240": { "maxAmount": 20000, "priceCap": 450000, "fundsAvailable": true, "verifiedAt": "2026-07-23" },
+    "uhc": { "secondMaxPct": 6, "deferredMaxPct": 3.5, "incomeLimit12": 141400, "incomeLimit3plus": 164600, "verifiedAt": "2026-07-23" },
+    "chenoa": { "pctOptions": [3.5, 5], "minFico": 600, "verifiedAt": "2026-07-23" }
+  }
+}
