@@ -1,4 +1,4 @@
-# Summit Front End Finder — Render deployment
+# Summit Home Loans — Community Landing Page (Render deployment)
 
 A fully functional, self-contained static site (HTML/CSS/JS) for a new-construction
 townhome community where **Summit Home Loans** is the preferred lender. Built to run

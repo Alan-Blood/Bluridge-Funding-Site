@@ -3,7 +3,7 @@
 # The site is pre-built into ./public (pure static HTML/CSS/JS, no build step needed).
 services:
   - type: web
-    name: summit-front-end-finder
+    name: summit-home-loans-landing-page
     runtime: static
     staticPublishPath: ./public
     # public/ is committed and ready to serve. If you edit anything under site-src/,
